@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Aprender Italiano</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1917;--paper:#faf7f2;--cream:#f0ebe1;
+  --v:#1a5c3a;--v2:#2d7a52;--v3:#4a9e72;
+  --oro:#b8860b;--oro2:#d4a017;--rojo:#8b2020;
+  --gris:#6b6560;--borde:#ddd5c8;--card:#fff;
+  --sh:0 2px 20px rgba(0,0,0,.07);
+  --ebg:#fffdf0;--eb:#f0c050;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* TOPBAR */
+.topbar{background:var(--v);padding:12px 15px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;overflow:hidden;position:relative}
+.topbar::after{content:'';position:absolute;right:-15px;top:-15px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.05)}
+.tl{display:flex;align-items:center;gap:9px}
+.flag{font-size:20px}
+.ttitle{font-family:'Cormorant Garamond',serif;font-size:19px;color:#fff;font-weight:600;line-height:1}
+.tsub{font-size:11px;color:rgba(255,255,255,.55);margin-top:1px}
+.tr{display:flex;gap:5px;align-items:center}
+.btop{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 11px;font-size:12px;font-family:'Outfit',sans-serif;font-weight:500;cursor:pointer;transition:.2s;white-space:nowrap}
+.btop:hover{background:rgba(255,255,255,.25)}
+.btop.on{background:var(--oro2);border-color:var(--oro2);color:#1a1a1a}
+.ppill{background:rgba(255,255,255,.15);border-radius:20px;padding:4px 10px;font-size:11px;color:rgba(255,255,255,.9);font-weight:500}
+.mbtn{display:none;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;width:33px;height:33px;font-size:17px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0}
+@media(max-width:640px){.mbtn{display:flex}}
+
+/* EDIT BANNER */
+.ebanner{background:#fff8d6;border-bottom:2px solid var(--eb);padding:8px 15px;font-size:12px;color:#7a5c00;display:none;align-items:center;gap:6px;flex-shrink:0}
+.ebanner.show{display:flex}
+
+/* LAYOUT */
+.main{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:225px;background:var(--cream);border-right:1px solid var(--borde);overflow-y:auto;flex-shrink:0}
+@media(max-width:640px){
+  .sidebar{display:none}
+  .sidebar.open{display:block;position:fixed;left:0;top:0;bottom:0;width:265px;z-index:200;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+}
+.sbh{padding:12px 13px 8px;font-size:10px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--borde)}
+.ug{border-bottom:1px solid var(--borde)}
+.ul{padding:8px 13px 4px;font-size:10px;font-weight:600;color:var(--oro);text-transform:uppercase;letter-spacing:.5px}
+.li{padding:8px 13px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s;font-size:12.5px;color:var(--ink);border-left:3px solid transparent}
+.li:hover{background:rgba(0,0,0,.04)}
+.li.active{background:#e8f4ee;border-left-color:var(--v);color:var(--v);font-weight:500}
+.lnum{width:20px;height:20px;border-radius:5px;background:var(--borde);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:var(--gris);flex-shrink:0}
+.li.active .lnum{background:var(--v);color:#fff}
+.ldone{margin-left:auto;width:14px;height:14px;border-radius:50%;background:var(--v3);display:none;align-items:center;justify-content:center;font-size:8px;color:#fff;flex-shrink:0}
+.li.completed .ldone{display:flex}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto}
+
+/* MOBILE NAV */
+.mnav-bar{display:none;background:#fff;border-top:1px solid var(--borde);padding:4px 0;flex-shrink:0}
+@media(max-width:640px){.mnav-bar{display:flex}}
+.mn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px;cursor:pointer;color:var(--gris);transition:.15s;font-size:10px;font-weight:500}
+.mn.active{color:var(--v)}
+.mn svg{width:18px;height:18px}
+
+/* LESSON HERO */
+.hero{background:linear-gradient(135deg,var(--v),var(--v2));padding:20px 20px 16px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-25px;bottom:-25px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.06)}
+.htag{font-size:10px;color:rgba(255,255,255,.6);font-weight:500;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.htitle{font-family:'Cormorant Garamond',serif;font-size:24px;color:#fff;font-weight:600;line-height:1.2;margin-bottom:4px}
+.hdesc{font-size:13px;color:rgba(255,255,255,.75);line-height:1.5}
+.hmeta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mpill{background:rgba(255,255,255,.15);border-radius:20px;padding:3px 9px;font-size:11px;color:rgba(255,255,255,.9)}
+
+/* SECTION TABS */
+.stabs{display:flex;background:#fff;border-bottom:1px solid var(--borde);overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0;position:sticky;top:0;z-index:10}
+.stab{padding:10px 14px;font-size:11px;font-weight:500;color:var(--gris);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:.15s;text-transform:uppercase;letter-spacing:.3px}
+.stab.active{color:var(--v);border-bottom-color:var(--v)}
+
+/* PANELS */
+.panel{display:none;padding:16px;animation:fu .25s ease}
+.panel.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* SUMMARY */
+.sbox{background:linear-gradient(135deg,#fff9ed,#fff);border:1px solid var(--oro2);border-radius:12px;padding:14px;margin-bottom:14px}
+.sbox h3{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--oro);margin-bottom:8px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media(max-width:360px){.sgrid{grid-template-columns:1fr}}
+.sitem{background:#fff;border-radius:8px;padding:8px 10px;border-left:3px solid var(--v3)}
+.sitem.em{background:var(--ebg);border-left-color:var(--eb)}
+.sit{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;color:var(--v);font-weight:600}
+.ses{font-size:12px;color:var(--gris);margin-top:1px}
+
+/* VOCAB */
+.vc{background:var(--card);border-radius:11px;padding:12px 13px;margin-bottom:8px;box-shadow:var(--sh);border-left:3px solid var(--v3);display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:.15s}
+.vc.em{border-left-color:var(--eb);background:var(--ebg);cursor:default}
+.ve{font-size:20px;flex-shrink:0;padding-top:1px}
+.vit{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic}
+.vpron{font-size:11px;color:var(--gris)}
+.ves{font-size:13px;color:var(--v);font-weight:500;margin-top:1px;filter:blur(4px);transition:.3s}
+.ves.show{filter:blur(0)}
+.vhint{font-size:11px;color:var(--gris);margin-bottom:8px;font-style:italic}
+
+/* GRAMMAR */
+.gs{background:var(--card);border-radius:12px;padding:14px;margin-bottom:13px;box-shadow:var(--sh)}
+.gs.em{background:var(--ebg);border:1.5px solid var(--eb)}
+.gl{font-size:10px;font-weight:600;color:var(--oro);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.gt2{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--ink);margin-bottom:6px}
+.gtxt{font-size:13px;line-height:1.7;color:#3a3530;margin-bottom:8px}
+.gtw{overflow-x:auto;border-radius:9px;margin-bottom:8px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+table.gt{width:100%;border-collapse:collapse;font-size:13px}
+table.gt th{background:var(--v);color:#fff;padding:8px 10px;text-align:left;font-weight:500}
+table.gt th:first-child{border-radius:9px 0 0 0}
+table.gt th:last-child{border-radius:0 9px 0 0}
+table.gt td{padding:8px 10px;border-bottom:1px solid #eee}
+table.gt tr:last-child td{border-bottom:none}
+table.gt tr:nth-child(even) td{background:#f8f8f8}
+table.gt .hl{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--v);font-weight:700;font-size:14px}
+.exrow{background:#f3f8f5;border-radius:7px;padding:8px 11px;margin:5px 0;display:flex;align-items:flex-start;gap:8px}
+.exit{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--v);font-size:14px}
+.exes{font-size:12px;color:var(--gris);margin-top:1px}
+.tip{background:#fff8e6;border-left:3px solid var(--oro2);border-radius:0 8px 8px 0;padding:9px 11px;font-size:12px;color:#6b4f00;line-height:1.6;margin:8px 0}
+.tip strong{color:var(--oro)}
+
+/* EXERCISES */
+.scbar{background:var(--card);border-radius:11px;padding:11px 13px;margin-bottom:13px;box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between}
+.scl{font-size:12px;color:var(--gris)}
+.scv{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--v)}
+.ec{background:var(--card);border-radius:11px;padding:13px;margin-bottom:11px;box-shadow:var(--sh)}
+.ec.em{background:var(--ebg);border:1.5px solid var(--eb)}
+.enum{font-size:10px;font-weight:600;color:var(--gris);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.eq{font-family:'Cormorant Garamond',serif;font-size:15px;margin-bottom:8px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{background:#f5f4f0;border:1.5px solid transparent;border-radius:8px;padding:9px 12px;font-size:13px;font-family:'Outfit',sans-serif;cursor:pointer;text-align:left;color:var(--ink);transition:.2s}
+.opt:hover:not(:disabled){background:#e8f2ec;border-color:var(--v3)}
+.opt.correct{background:#d4edda;border-color:var(--v);color:var(--v)}
+.opt.wrong{background:#fde8e3;border-color:var(--rojo);color:var(--rojo)}
+.fin{width:100%;border:1.5px solid var(--borde);border-radius:8px;padding:9px 11px;font-size:14px;font-family:'Cormorant Garamond',serif;font-style:italic;outline:none;background:#fafaf8;color:var(--ink)}
+.fin:focus{border-color:var(--v3);background:#fff}
+.fin.correct{border-color:var(--v);background:#d4edda}
+.fin.wrong{border-color:var(--rojo);background:#fde8e3}
+.cbtn{margin-top:6px;background:var(--v);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-family:'Outfit',sans-serif;font-weight:500;cursor:pointer}
+.fb{margin-top:6px;font-size:12px;padding:7px 10px;border-radius:7px;display:none}
+.fb.show{display:block}
+.fb.ok{background:#d4edda;color:var(--v)}
+.fb.ko{background:#fde8e3;color:var(--rojo)}
+
+/* PROGRESS */
+.pc{background:var(--card);border-radius:11px;padding:12px;margin-bottom:8px;box-shadow:var(--sh)}
+.pc h4{font-size:13px;font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
+.pt{height:6px;background:#eee;border-radius:10px;overflow:hidden}
+.pf{height:100%;background:linear-gradient(90deg,var(--v3),var(--v));border-radius:10px;transition:width 1s ease}
+.ppct{font-size:11px;color:var(--gris);font-weight:400}
+
+/* NAV */
+.lnav{display:flex;gap:8px;padding:13px 16px;border-top:1px solid var(--borde);background:#fff}
+.nb{flex:1;padding:9px;border-radius:9px;font-size:13px;font-family:'Outfit',sans-serif;font-weight:500;cursor:pointer;transition:.2s;border:1.5px solid var(--borde);background:#fff;color:var(--gris)}
+.nb.pr{background:var(--v);color:#fff;border-color:var(--v)}
+.nb:hover:not(:disabled){border-color:var(--v);color:var(--v)}
+.nb.pr:hover{background:var(--v2)}
+.nb:disabled{opacity:.4;cursor:default}
+
+/* EDITOR */
+.fe{width:100%;border:1.5px solid var(--borde);border-radius:7px;padding:7px 9px;font-size:13px;font-family:'Outfit',sans-serif;background:#fff;outline:none;margin-bottom:4px;color:var(--ink)}
+.fe:focus{border-color:var(--v3)}
+.fe.it{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px}
+.bs{padding:5px 11px;border:none;border-radius:7px;font-size:12px;font-family:'Outfit',sans-serif;font-weight:500;cursor:pointer;transition:.15s}
+.ba{background:#e8f5ee;color:var(--v)}
+.bd{background:#fde8e3;color:var(--rojo)}
+.bsv{background:var(--v);color:#fff}
+.ap{background:#f0faf4;border:2px dashed var(--v3);border-radius:11px;padding:13px;margin-bottom:11px;display:none}
+.ap.show{display:block}
+.apt{font-size:13px;font-weight:600;color:var(--v);margin-bottom:9px}
+.abf{width:100%;padding:10px;background:var(--v);color:#fff;border:none;border-radius:8px;font-size:13px;font-family:'Outfit',sans-serif;font-weight:500;cursor:pointer;margin-top:6px;display:none}
+.abf.show{display:block}
+.ea{display:none;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--borde);flex-wrap:wrap}
+.em .ea,.em2 .ea{display:flex}
+.tdin{width:100%;border:1.5px solid var(--borde);border-radius:5px;padding:4px 6px;font-size:12px;font-family:'Outfit',sans-serif;background:#fff;outline:none}
+.tdin:focus{border-color:var(--v3)}
+.tdin.hl{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--v)}
+.tbt{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.tabt{background:#e8f5ee;border:1.5px dashed var(--v3);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--v);font-weight:500;cursor:pointer;font-family:'Outfit',sans-serif}
+.di{background:none;border:none;cursor:pointer;color:var(--rojo);font-size:13px;padding:2px}
+.fab{position:fixed;bottom:68px;right:15px;width:46px;height:46px;border-radius:50%;background:var(--v);color:#fff;border:none;font-size:22px;cursor:pointer;box-shadow:0 4px 16px rgba(26,92,58,.4);display:none;align-items:center;justify-content:center;transition:.2s;z-index:100}
+.fab.show{display:flex}
+@media(min-width:641px){.fab{bottom:18px}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:150;display:none}
+.ov.show{display:block}
+.epick{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:13px;padding:13px;box-shadow:0 20px 60px rgba(0,0,0,.2);z-index:210;width:min(290px,90vw);display:none}
+.epick.show{display:block}
+.egr{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.eo{font-size:20px;padding:5px;cursor:pointer;border-radius:6px;transition:.15s}
+.eo:hover{background:#f0f0f0}
+
+@media print{
+  .topbar,.mnav-bar,.stabs,.lnav,.sidebar,.mbtn,.btop,.fab,.ap,.abf,.ea,.di,.tbt,.ebanner{display:none!important}
+  .app{height:auto;overflow:visible}
+  .main,.content{overflow:visible}
+  .panel{display:block!important;break-inside:avoid}
+  .hero{background:var(--v)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.gt th{background:var(--v)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ves{filter:blur(0)!important}
+  .ec,.gs{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar">
+  <div class="tl">
+    <button class="mbtn" onclick="toggleSB()">☰</button>
+    <div class="flag">🇮🇹</div>
+    <div>
+      <div class="ttitle">Aprender Italiano</div>
+      <div class="tsub" id="tsub">Corso completo · 20 lecciones</div>
+    </div>
+  </div>
+  <div class="tr">
+    <div class="ppill" id="ppill">0 / 20</div>
+    <button class="btop" id="eBtn" onclick="toggleEdit()">✏️ Editar</button>
+    <button class="btop" onclick="window.print()">🖨</button>
+  </div>
+</div>
+
+<div class="ebanner" id="ebanner">✏️ <span><strong>Modo edición.</strong> Tocá cualquier elemento para modificarlo. Los cambios se guardan automáticamente.</span></div>
+
+<div class="ov" id="ov" onclick="closeSB()"></div>
+
+<div class="main">
+<div class="sidebar" id="sb">
+  <div class="sbh">🇮🇹 Aprender Italiano</div>
+  <div id="sblist"></div>
+</div>
+<div class="content" id="content"></div>
+</div>
+
+<div class="mnav-bar">
+  <div class="mn active" id="mn-vocab" onclick="switchPanel('vocab')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    <span>Vocab</span>
+  </div>
+  <div class="mn" id="mn-ejer" onclick="switchPanel('ejer')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    <span>Ejercicios</span>
+  </div>
+  <div class="mn" id="mn-prog" onclick="switchPanel('prog')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Progreso</span>
+  </div>
+  <div class="mn" id="mn-menu" onclick="toggleSB()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <span>Lecciones</span>
+  </div>
+</div>
+
+<button class="fab" id="fab" onclick="scrollAdd()">+</button>
+
+<div class="ov" id="eov" onclick="closeEmoji()" style="z-index:205"></div>
+<div class="epick" id="epick">
+  <div style="font-size:13px;font-weight:600;color:var(--v)">Elegí un emoji</div>
+  <div class="egr" id="egr"></div>
+</div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// 20 LECCIONES COMPLETAS
+// ═══════════════════════════════════════════════════════
+const DEFAULTS=[
+
+// ── L1: ALFABETO Y PRONUNCIACIÓN ──
+{id:0,tag:'Unidad 1 · Lección 1',title:'Alfabeto e pronuncia',desc:'El alfabeto italiano, pronunciación de letras especiales, acento y entonación.',time:'25 min',level:'Principiante',topic:'Fonética',
+summary:[{it:"L'alfabeto italiano",es:'21 letras (sin j,k,w,x,y)'},{it:'c + e/i = [tʃ]',es:'"ce" y "ci" suenan CH'},{it:'g + e/i = [dʒ]',es:'"ge" y "gi" suenan Y/DY'},{it:'gli = [ʎ]',es:'suena como LL argentina'},{it:'gn = [ɲ]',es:'suena como Ñ'},{it:'sc + e/i = [ʃ]',es:'suena como SH'}],
+vocab:[{e:'🔤',it:'la lettera',pron:'[ˈlettera]',es:'la letra'},{e:'🗣️',it:'la pronuncia',pron:'[proˈnuntʃa]',es:'la pronunciación'},{e:'🔊',it:"l'accento",pron:'[atˈtʃento]',es:'el acento'},{e:'📢',it:'la vocale',pron:'[voˈkale]',es:'la vocal'},{e:'🔡',it:'la consonante',pron:'[konsoˈnante]',es:'la consonante'},{e:'🎵',it:"l'intonazione",pron:'[intonatˈtsjone]',es:'la entonación'},{e:'✍️',it:'scrivere',pron:'[ˈskrivere]',es:'escribir'},{e:'👂',it:'ascoltare',pron:'[askolˈtare]',es:'escuchar'},{e:'🗺️',it:'la doppia',pron:'[ˈdɔppja]',es:'la doble consonante'},{e:'🌟',it:"l'apostrofo",pron:'[aˈpɔstrofo]',es:'el apóstrofo'}],
+grammar:[
+{label:'El alfabeto italiano',title:'21 letras — sin j, k, w, x, y',text:'El italiano tiene 21 letras. Las 5 vocales son siempre claras y puras: A, E, I, O, U. Las letras j, k, w, x, y solo aparecen en palabras extranjeras.',
+table:{h:['Letra','Nombre','Letra','Nombre'],rows:[['A','a','N','enne'],['B','bi','O','o'],['C','ci','P','pi'],['D','di','Q','cu'],['E','e','R','erre'],['F','effe','S','esse'],['G','gi','T','ti'],['H','acca','U','u'],['I','i','V','vi/vu'],['L','elle','Z','zeta'],['M','emme','—','—']]},
+examples:[{it:'Come si scrive? Si scrive A-M-O-R-E.',es:'¿Cómo se escribe? Se escribe A-M-O-R-E.'},{it:'La H in italiano è sempre muta.',es:'La H en italiano siempre es muda.'}],
+tip:'💡 La doble consonante es MUY importante: "pala" = pala, "palla" = pelota. La pronunciación cambia el significado.'},
+{label:'Pronunciación especial',title:'Combinaciones de letras clave',text:'Estas combinaciones cambian la pronunciación y son las que más confunden a hispanohablantes.',
+table:{h:['Combinación','Sonido','Ejemplo','Pronunciación'],rows:[['c + a/o/u','K','casa','[ˈkaza]'],['c + e/i','CH','cena','[ˈtʃena]'],['ch + e/i','K','chi','[ki]'],['g + a/o/u','G','gatto','[ˈɡatto]'],['g + e/i','DY/Y','gelato','[dʒeˈlato]'],['gh + e/i','G','spaghetti','[spaˈɡetti]'],['gl + i','LL arg.','figlio','[ˈfiʎo]'],['gn','Ñ','gnocchi','[ˈɲɔkki]'],['sc + e/i','SH','scena','[ˈʃena]'],['sc + a/o/u','SK','scarpa','[ˈskarpa]']]},
+examples:[{it:'Mangio gli spaghetti con i miei amici.',es:'Como los espaguetis con mis amigos.'},{it:'La scena del film è bellissima.',es:'La escena de la película es bellísima.'}],
+tip:'⚠️ "Ci" y "gi" antes de otra vocal pierden la i: "ciao" [ˈtʃao], "già" [dʒa]. No se pronuncia la i.'}
+],
+exercises:[{type:'multi',q:'¿Cómo suena "cena" en italiano?',opts:['[sena] como en español','[tʃena] — CH como en "chico"','[kena] como K'],correct:'[tʃena] — CH como en "chico"'},{type:'multi',q:'"Figlio" se pronuncia…',opts:['[figlio] — g+l separados','[fiʎo] — como "fillyo"','[filio] — como en español'],correct:'[fiʎo] — como "fillyo"'},{type:'fill',q:'"Spaghetti" se pronuncia con G de…',correct:'gato (spaGHetti = g fuerte)'},{type:'multi',q:'La H en italiano es…',opts:['aspirada como en inglés','siempre muda','a veces muda a veces pronunciada'],correct:'siempre muda'},{type:'fill',q:'¿Cuántas letras tiene el alfabeto italiano?',correct:'21'}]},
+
+// ── L2: ARTÍCULOS ──
+{id:1,tag:'Unidad 1 · Lección 2',title:'Gli articoli',desc:'Artículos determinativos e indeterminativos — singular y plural, masculino y femenino.',time:'25 min',level:'Principiante',topic:'Gramática fundamental',
+summary:[{it:'il / lo / la → i / gli / le',es:'artículos determinativos'},{it:'un / uno / una',es:'artículos indeterminativos'},{it:'il + consonante masc.',es:'"il libro"'},{it:'lo + s+cons., z, gn, ps…',es:'"lo studente"'},{it:'la + femenino',es:'"la casa"'},{it:"l' + vocal",es:'"l\'amica"'}],
+vocab:[{e:'📖',it:'il libro → i libri',pron:'',es:'el libro → los libros'},{e:'🏠',it:'la casa → le case',pron:'',es:'la casa → las casas'},{e:'🧑',it:'il ragazzo → i ragazzi',pron:'',es:'el chico → los chicos'},{e:'👧',it:'la ragazza → le ragazze',pron:'',es:'la chica → las chicas'},{e:'🐶',it:'il cane → i cani',pron:'',es:'el perro → los perros'},{e:'🐱',it:'il gatto → i gatti',pron:'',es:'el gato → los gatos'},{e:'🌸',it:'il fiore → i fiori',pron:'',es:'la flor → las flores'},{e:'🌳',it:"l'albero → gli alberi",pron:'',es:'el árbol → los árboles'},{e:'👩‍🎓',it:"l'amica → le amiche",pron:'',es:'la amiga → las amigas'},{e:'📱',it:"il telefono → i telefoni",pron:'',es:'el teléfono → los teléfonos'}],
+grammar:[
+{label:'Articoli determinativi',title:'Artículos determinativos — el/la/los/las',text:'En italiano el artículo cambia según el género, el número y la letra inicial de la palabra que sigue.',
+table:{h:['Cuándo usarlo','Masc. sing.','Fem. sing.','Masc. pl.','Fem. pl.'],rows:[['Consonante normal','il','la','i','le'],['s+cons, z, gn, ps, x','lo','la','gli','le'],['Vocal (elisión),"l\'','l\'','l\'','gli','le'],['Ejemplos','il libro','la casa','i libri','le case']]},
+examples:[{it:'Il gatto è sul tavolo. I gatti sono sul divano.',es:'El gato está sobre la mesa. Los gatos están sobre el sofá.'},{it:"L'amica di Maria abita vicino all'università.",es:'La amiga de María vive cerca de la universidad.'}],
+tip:"💡 'Lo' va con: s+consonante (lo studente), z (lo zaino), gn (lo gnocco), ps (lo psicologo), x (lo xilofono). En plural → 'gli'."},
+{label:'Articoli indeterminativi',title:'Artículos indeterminativos — un/una',text:'Equivalen a "un" o "uno" en español. También varían según género y letra inicial.',
+table:{h:['Cuándo usarlo','Masc.','Fem.'],rows:[['Consonante normal','un','una'],['s+cons, z, gn…','uno','una'],['Vocal','un','un\''],['Ejemplos','un libro','una casa'],['','uno studente','un\'amica']]},
+examples:[{it:"Ho un cane e un'amica che ha uno zaino rosso.",es:'Tengo un perro y una amiga que tiene una mochila roja.'},{it:'Cerco un appartamento in affitto.',es:'Busco un apartamento en alquiler.'}],
+tip:"⚠️ 'Una' → 'un'' antes de vocal: un'amica, un'ora, un'isola. La apóstrofe solo va en femenino, no en masculino (un amico, no un'amico)."},
+{label:'Plurale dei sostantivi',title:'Formación del plural',text:'El plural en italiano sigue reglas bastante regulares según la terminación.',
+table:{h:['Singular','Plural','Ejemplo sing.','Ejemplo pl.'],rows:[['–o (masc.)','–i','libro','libri'],['–a (fem.)','–e','casa','case'],['–e (masc/fem)','–i','fiore / notte','fiori / notti'],['–co / –go','–chi / –ghi','amico / lago','amici / laghi'],['–ca / –ga','–che / –ghe','amica / collega','amiche / colleghe'],['–cia / –gia','–ce / –ge','arancia / spiaggia','arance / spiagge'],['invariabile','=','foto / caffè','foto / caffè']]},
+examples:[{it:'Ho due amici italiani e tre colleghe francesi.',es:'Tengo dos amigos italianos y tres colegas francesas.'},{it:'I laghi del nord Italia sono bellissimi.',es:'Los lagos del norte de Italia son hermosísimos.'}],
+tip:"💡 Sustantivos invariables: foto, moto, radio, città, università, caffè, tè. No cambian en plural."}
+],
+exercises:[{type:'multi',q:'¿Cuál es el artículo correcto para "studente"?',opts:['il studente','un studente','lo studente'],correct:'lo studente'},{type:'fill',q:'Plural de "il libro": ___',correct:'i libri'},{type:'multi',q:'¿Cuál es correcto?',opts:["un'amico","un amico","uno amico"],correct:"un amico"},{type:'fill',q:'Plural de "la casa": ___',correct:'le case'},{type:'multi',q:'"Gli" se usa antes de…',opts:['cualquier masculino plural','masculino plural que empieza en vocal o s+cons/z/gn','femenino plural'],correct:'masculino plural que empieza en vocal o s+cons/z/gn'},{type:'fill',q:'Completá: ___ zaino (artículo indeterminativo)',correct:'uno zaino'}]},
+
+// ── L3: PRONOMBRES PERSONALES ──
+{id:2,tag:'Unidad 1 · Lección 3',title:'I pronomi personali',desc:'Pronombres sujeto, pronombres objeto directo e indirecto, pronombres reflexivos.',time:'30 min',level:'Principiante',topic:'Gramática fundamental',
+summary:[{it:'io, tu, lui/lei, noi, voi, loro',es:'pronombres sujeto'},{it:'mi, ti, lo/la, ci, vi, li/le',es:'objeto directo'},{it:'mi, ti, gli/le, ci, vi, loro',es:'objeto indirecto'},{it:'mi, ti, si, ci, vi, si',es:'pronombres reflexivos'},{it:'Lei (mayúscula)',es:'usted (forma de cortesía)'},{it:'Posición: antes del verbo',es:'Lo vedo. / Non lo vedo.'}],
+vocab:[{e:'👤',it:'io',pron:'[io]',es:'yo'},{e:'👥',it:'tu',pron:'[tu]',es:'vos / tú'},{e:'🧑',it:'lui / lei',pron:'',es:'él / ella'},{e:'👫',it:'noi',pron:'[noi]',es:'nosotros'},{e:'👬',it:'voi',pron:'[voi]',es:'ustedes'},{e:'👨‍👩‍👧‍👦',it:'loro',pron:'[ˈloro]',es:'ellos / ellas'},{e:'🎩',it:'Lei (formale)',pron:'',es:'usted (formal)'},{e:'🔄',it:'si (riflessivo)',pron:'',es:'se (reflexivo)'},{e:'↩️',it:'ci (luogo)',pron:'',es:'allí / ahí / nos'},{e:'✨',it:'ne (partitivo)',pron:'',es:'de eso / de ello'}],
+grammar:[
+{label:'Pronomi soggetto',title:'Pronombres sujeto — cuándo usarlos',text:'En italiano los pronombres sujeto son OPCIONALES porque la terminación verbal ya indica la persona. Se usan para énfasis o contraste.',
+table:{h:['Pronombre','Español','Uso típico'],rows:[['io','yo','énfasis: "Io non lo so!"'],['tu','vos/tú','informal, singular'],['lui','él','3ª masc. singular'],['lei','ella','3ª fem. singular'],['Lei','usted','formal (mayúscula)'],['noi','nosotros','1ª plural'],['voi','ustedes','2ª plural'],['loro','ellos/ellas','3ª plural']]},
+examples:[{it:'Io studio italiano, tu studi spagnolo.',es:'Yo estudio italiano, vos estudiás español.'},{it:'Lei di dov\'è? (formale)',es:'¿Usted de dónde es? (formal)'}],
+tip:'💡 En italiano NO se dice "io sono" de modo obligatorio — podés decir solo "sono". El pronombre se agrega para énfasis o cuando puede haber ambigüedad.'},
+{label:'Pronomi diretti',title:'Pronombres objeto directo',text:'Reemplazan el objeto directo. Van ANTES del verbo conjugado (o pegados al infinitivo).',
+table:{h:['Persona','Pronombre','Ejemplo','Traducción'],rows:[['1ª sing.','mi','Mi chiami?','¿Me llamás?'],['2ª sing.','ti','Ti vedo domani.','Te veo mañana.'],['3ª masc.','lo','Lo conosco.','Lo conozco.'],['3ª fem.','la','La chiamo.','La llamo.'],['1ª pl.','ci','Ci invita.','Nos invita.'],['2ª pl.','vi','Vi aspetto.','Los espero.'],['3ª masc. pl.','li','Li conosco.','Los conozco.'],['3ª fem. pl.','le','Le vedo.','Las veo.']]},
+examples:[{it:'Conosci Marco? Sì, lo conosco da anni.',es:'¿Conocés a Marco? Sí, lo conozco desde hace años.'},{it:'Hai visto la mia borsa? No, non la vedo.',es:'¿Viste mi cartera? No, no la veo.'}],
+tip:"⚠️ Con il passato prossimo, el participio concuerda con el pronombre directo: 'L'ho vista' (la vi) · 'Li ho incontrati' (los encontré)."},
+{label:'Pronomi indiretti',title:'Pronombres objeto indirecto',text:'Responden a "a quién". Van también antes del verbo. Iguales a los directos excepto la 3ª persona.',
+table:{h:['Persona','Pronombre','Ejemplo','Traducción'],rows:[['1ª sing.','mi','Mi dai il libro?','¿Me das el libro?'],['2ª sing.','ti','Ti scrivo.','Te escribo.'],['3ª sing. masc.','gli','Gli parlo.','Le hablo (a él).'],['3ª sing. fem.','le','Le rispondo.','Le respondo (a ella).'],['3ª sing. formal','Le','Le scrivo.','Le escribo (a usted).'],['1ª pl.','ci','Ci manda un messaggio.','Nos manda un mensaje.'],['2ª pl.','vi','Vi telefono.','Les llamo.'],['3ª pl.','loro/gli','Gli scrivo.','Les escribo.']]},
+examples:[{it:'Gli ho detto la verità.',es:'Le dije la verdad (a él).'},{it:'Le hai telefonato ieri?',es:'¿Le llamaste ayer (a ella)?'}],
+tip:'💡 En italiano moderno "gli" reemplaza casi siempre a "loro" (indirecto plural): "Gli scrivo" en lugar de "Scrivo loro".'}
+],
+exercises:[{type:'multi',q:'"Lo vedo ogni giorno" — "lo" es…',opts:['pronombre sujeto','pronombre objeto directo masc.','pronombre objeto indirecto'],correct:'pronombre objeto directo masc.'},{type:'fill',q:'Completá: Ho comprato la borsa. ___ ho comprata ieri. (pron. directo)',correct:'L\'ho comprata'},{type:'multi',q:'"Gli ho parlato" significa…',opts:['Le hablé (a ella)','Le hablé (a él)','Se lo hablé'],correct:'Le hablé (a él)'},{type:'fill',q:'¿Cómo se dice "te veo mañana" en italiano?',correct:'Ti vedo domani.'},{type:'multi',q:'"Lei" con mayúscula es…',opts:['ella','usted (formal)','ellas'],correct:'usted (formal)'},{type:'fill',q:'Pronombre directo de "le ragazze" (objeto):',correct:'le'}]},
+
+// ── L4: VERBO ESSERE Y AVERE ──
+{id:3,tag:'Unidad 1 · Lección 4',title:'Essere e avere',desc:'Los dos verbos más importantes del italiano — conjugación completa, usos y diferencias.',time:'25 min',level:'Principiante',topic:'Verbos fundamentales',
+summary:[{it:'essere = ser / estar',es:'Sono stanca. Sono di Roma.'},{it:'avere = tener',es:'Ho fame. Ho 30 anni.'},{it:'avere + età',es:'Ho ventisei anni (NO "sono")'},{it:'essere + professione',es:'Sono insegnante.'},{it:'essere + nazionalità',es:'Sono italiana.'},{it:'avere + sensazioni',es:'Ho fame / sete / freddo / caldo'}],
+vocab:[{e:'🧍',it:'stanco/a',pron:'[ˈstanko]',es:'cansado/a'},{e:'😄',it:'contento/a',pron:'[konˈtento]',es:'contento/a'},{e:'😰',it:'preoccupato/a',pron:'',es:'preocupado/a'},{e:'🍽️',it:'ho fame',pron:'',es:'tengo hambre'},{e:'💧',it:'ho sete',pron:'',es:'tengo sed'},{e:'🥶',it:'ho freddo',pron:'',es:'tengo frío'},{e:'🥵',it:'ho caldo',pron:'',es:'tengo calor'},{e:'😴',it:'ho sonno',pron:'',es:'tengo sueño'},{e:'😱',it:'ho paura',pron:'',es:'tengo miedo'},{e:'🏃',it:'ho fretta',pron:'',es:'tengo apuro'}],
+grammar:[
+{label:'ESSERE — presente indicativo',title:'Essere: ser / estar / haber',text:'Verbo completamente irregular. Fundamental para el italiano.',
+table:{h:['Pronombre','Essere','Ejemplo'],rows:[['io','sono','Sono uruguaiana.'],['tu','sei','Sei stanco?'],['lui/lei','è','Lei è di Roma.'],['noi','siamo','Siamo a casa.'],['voi','siete','Siete pronti?'],['loro','sono','Sono italiani.']]},
+examples:[{it:'Sono le tre di pomeriggio.',es:'Son las tres de la tarde.'},{it:'Mia madre è medica, è molto brava.',es:'Mi mamá es médica, es muy buena.'}],
+tip:'💡 Essere se usa con: estados (sono stanca), profesiones (sono medico), origen (sono di Roma), tiempo (sono le 8), locación (sono a casa).'},
+{label:'AVERE — presente indicativo',title:'Avere: tener',text:'También irregular. Se usa para posesión, edad y muchas expresiones idiomáticas.',
+table:{h:['Pronombre','Avere','Ejemplo'],rows:[['io','ho','Ho 28 anni.'],['tu','hai','Hai un cane?'],['lui/lei','ha','Ha tre figli.'],['noi','abbiamo','Abbiamo una macchina.'],['voi','avete','Avete tempo?'],['loro','hanno','Hanno ragione.']]},
+examples:[{it:'Ho fame e ho anche sete — ho bisogno di mangiare!',es:'Tengo hambre y también sed — ¡necesito comer!'},{it:'Mia sorella ha trent\'anni e ha due bambini.',es:'Mi hermana tiene treinta años y tiene dos hijos.'}],
+tip:"⚠️ SIEMPRE avere para la edad: 'Ho 30 anni' ✓ / 'Sono 30 anni' ✗. Y para sensaciones: ho fame, ho freddo, ho paura (nunca essere)."},
+{label:'Essere vs Avere — differenza',title:'¿Cuándo uso cuál?',text:'Esta distinción es la primera que hay que dominar.',
+table:{h:['Essere','Avere'],rows:[['Estados: sono stanca','Posesión: ho una casa'],['Profesión: sono medico','Edad: ho 30 anni'],['Origen: sono di Roma','Hambre/sed/frío: ho fame'],['Locación: sono a casa','Razón: ho ragione'],['Tiempo: sono le 9','Necesidad: ho bisogno'],['Nationality: sono italiana','Miedo/sueño: ho paura/sonno']]},
+examples:[{it:'Sono a casa perché ho mal di testa.',es:'Estoy en casa porque tengo dolor de cabeza.'}],
+tip:''}
+],
+exercises:[{type:'multi',q:'¿Cómo se dice "Tengo 25 años"?',opts:['Sono 25 anni.','Ho 25 anni.','Ho 25 anni da.'],correct:'Ho 25 anni.'},{type:'fill',q:'Completá: Noi ___ a Roma. (essere)',correct:'siamo'},{type:'multi',q:'"Hanno ragione" significa…',opts:['Tienen razón','Son razonables','Tienen razón en todo'],correct:'Tienen razón'},{type:'fill',q:'¿Cómo se dice "tengo hambre y frío"?',correct:'Ho fame e ho freddo.'},{type:'multi',q:'¿Cuál es correcto para decir la hora?',opts:['Sono le tre.','Ho le tre.','Le tre sono.'],correct:'Sono le tre.'},{type:'fill',q:'Completá: Voi ___ pronti? (essere)',correct:'siete'}]},
+
+// ── L5: PRESENTE INDICATIVO ──
+{id:4,tag:'Unidad 2 · Lección 5',title:'Presente indicativo',desc:'Conjugación de verbos regulares -ARE, -ERE, -IRE y los irregulares más importantes.',time:'30 min',level:'Elemental',topic:'Tiempos verbales',
+summary:[{it:'-ARE: parl-o, -i, -a, -iamo, -ate, -ano',es:'parlare, mangiare, lavorare…'},{it:'-ERE: vend-o, -i, -e, -iamo, -ete, -ono',es:'vendere, leggere, scrivere…'},{it:'-IRE tipo 1: dorm-o, -i, -e, -iamo, -ite, -ono',es:'dormire, partire, sentire…'},{it:'-IRE tipo 2 (isc): cap-isco, -isci, -isce, -iamo, -ite, -iscono',es:'capire, finire, preferire…'},{it:'Irregolari: andare, fare, dire, venire, uscire',es:'los más importantes'},{it:'Uso: ahora + hábitos + verdades',es:'Abito a Roma. Studio ogni giorno.'}],
+vocab:[{e:'🗣️',it:'parlare',pron:'[parˈlare]',es:'hablar'},{e:'🍴',it:'mangiare',pron:'[manˈdʒare]',es:'comer'},{e:'📚',it:'studiare',pron:'[stuˈdjare]',es:'estudiar'},{e:'📖',it:'leggere',pron:'[ˈleddʒere]',es:'leer'},{e:'✍️',it:'scrivere',pron:'[ˈskrivere]',es:'escribir'},{e:'😴',it:'dormire',pron:'[dorˈmire]',es:'dormir'},{e:'✅',it:'finire',pron:'[fiˈnire]',es:'terminar'},{e:'🧠',it:'capire',pron:'[kaˈpire]',es:'entender'},{e:'❤️',it:'preferire',pron:'[preferiˈre]',es:'preferir'},{e:'🚶',it:'andare',pron:'[anˈdare]',es:'ir'}],
+grammar:[
+{label:'Verbi in -ARE',title:'Primera conjugación: -ARE',text:'Son los más numerosos y regulares. Quitar -are y agregar las terminaciones.',
+table:{h:['Pronombre','PARLARE','MANGIARE','LAVORARE'],rows:[['io','parlo','mangio','lavoro'],['tu','parli','mangi','lavori'],['lui/lei','parla','mangia','lavora'],['noi','parliamo','mangiamo','lavoriamo'],['voi','parlate','mangiate','lavorate'],['loro','parlano','mangiano','lavorano']]},
+examples:[{it:'Parlo italiano e spagnolo. Mangio la pizza ogni venerdì.',es:'Hablo italiano y español. Como pizza todos los viernes.'},{it:'Lavoriamo insieme da tre anni.',es:'Trabajamos juntos desde hace tres años.'}],
+tip:"💡 Verbos en -CIARE y -GIARE (mangiare, cominciare): en la 2ª pers. sing. y 1ª pl. NO se dobla la i: mangi (no mangii), mangiamo (no mangiiamo)."},
+{label:'Verbi in -ERE e -IRE',title:'Segunda y tercera conjugación',text:'Los verbos en -ERE son menos regulares. Los -IRE tienen dos tipos.',
+table:{h:['Pron.','LEGGERE (-ere)','DORMIRE (-ire)','CAPIRE (-ire+isc)'],rows:[['io','leggo','dormo','capisco'],['tu','leggi','dormi','capisci'],['lui/lei','legge','dorme','capisce'],['noi','leggiamo','dormiamo','capiamo'],['voi','leggete','dormite','capite'],['loro','leggono','dormono','capiscono']]},
+examples:[{it:'Non capisco questa parola. Puoi ripetere?',es:'No entiendo esta palabra. ¿Podés repetir?'},{it:'Leggo un libro prima di dormire.',es:'Leo un libro antes de dormir.'}],
+tip:"💡 Tipo -ISC: capire, finire, preferire, costruire, pulire, spedire, guarire. Tipo normal: dormire, partire, sentire, aprire, offrire."},
+{label:'Irregolari principali',title:'Verbos irregulares más usados',text:'Estos verbos HAY que memorizarlos. Son los más frecuentes del italiano.',
+table:{h:['Pron.','ANDARE','FARE','DIRE','VENIRE','USCIRE'],rows:[['io','vado','faccio','dico','vengo','esco'],['tu','vai','fai','dici','vieni','esci'],['lui/lei','va','fa','dice','viene','esce'],['noi','andiamo','facciamo','diciamo','veniamo','usciamo'],['voi','andate','fate','dite','venite','uscite'],['loro','vanno','fanno','dicono','vengono','escono']]},
+examples:[{it:'Vado a lavorare, poi esco con gli amici.',es:'Voy a trabajar, después salgo con los amigos.'},{it:'Cosa fai stasera? Vengo da te!',es:'¿Qué hacés esta noche? ¡Voy a tu casa!'}],
+tip:'⚠️ Andare + A + infinitivo = ir a hacer algo: "Vado a mangiare" = Voy a comer. Fare + nome: "faccio sport", "faccio la doccia", "faccio colazione".'}
+],
+exercises:[{type:'multi',q:'"Loro parlano" es la forma correcta para…',opts:['Ellos hablan (yo)','Ellos hablan','Nosotros hablamos'],correct:'Ellos hablan'},{type:'fill',q:'Conjugá "finire" en 1ª pers. sing.: io ___',correct:'finisco'},{type:'multi',q:'"Vado" viene del verbo…',opts:['avere','venire','andare'],correct:'andare'},{type:'fill',q:'Conjugá "leggere" en 3ª pl.: loro ___',correct:'leggono'},{type:'multi',q:'"Faccio la doccia ogni mattina" significa…',opts:['Hago la ducha cada mañana','Me ducho cada mañana','Tengo ducha cada mañana'],correct:'Me ducho cada mañana'},{type:'fill',q:'Traducí: "Ella no entiende italiano."',correct:"Lei non capisce l'italiano."}]},
+
+// ── L6: PASSATO PROSSIMO ──
+{id:5,tag:'Unidad 2 · Lección 6',title:'Passato prossimo',desc:'El tiempo pasado más usado. Formación con essere y avere, participios irregulares.',time:'30 min',level:'Elemental',topic:'Tiempos verbales',
+summary:[{it:'avere/essere + participio passato',es:'ho mangiato / sono andato'},{it:'Participio -ARE → -ATO',es:'parlare → parlato'},{it:'Participio -ERE → -UTO',es:'vendere → venduto'},{it:'Participio -IRE → -ITO',es:'finire → finito'},{it:'Con essere: part. concuerda',es:'"sono andata" (fem.) / "sono andato" (masc.)'},{it:'Verbi di moto → essere',es:'andare, venire, partire, arrivare…'}],
+vocab:[{e:'⏰',it:'ieri',pron:'[ˈjɛri]',es:'ayer'},{e:'📅',it:'la settimana scorsa',pron:'',es:'la semana pasada'},{e:'🕐',it:'un\'ora fa',pron:'',es:'hace una hora'},{e:'🌙',it:'ieri sera',es:'anoche',pron:''},{e:'🌅',it:'stamattina',pron:'',es:'esta mañana'},{e:'📆',it:'l\'anno scorso',pron:'',es:'el año pasado'},{e:'✅',it:'già',pron:'[dʒa]',es:'ya'},{e:'❌',it:'non … ancora',pron:'',es:'todavía no'},{e:'🔄',it:'di recente',pron:'',es:'recientemente'},{e:'🌍',it:'una volta',pron:'',es:'una vez'}],
+grammar:[
+{label:'Formazione',title:'Formación del passato prossimo',text:'Auxiliar (avere o essere en presente) + participio pasado.',
+table:{h:['Verbo','Participio','Aux.','Esempio'],rows:[['parlare','parlato','avere','ho parlato'],['mangiare','mangiato','avere','ho mangiato'],['leggere','letto','avere','ho letto'],['scrivere','scritto','avere','ho scritto'],['andare','andato','essere','sono andato/a'],['venire','venuto','essere','sono venuto/a'],['nascere','nato','essere','sono nato/a'],['essere','stato','essere','sono stato/a']]},
+examples:[{it:'Ho mangiato una pizza enorme ieri sera.',es:'Comí una pizza enorme anoche.'},{it:'Sono andata al cinema con mia sorella.',es:'Fui al cine con mi hermana (habla una mujer).'}],
+tip:'⚠️ Con essere el participio funciona como adjetivo y concuerda en género y número con el sujeto: Lui è andato / Lei è andata / Loro sono andati / Loro (f) sono andate.'},
+{label:'Participi irregolari',title:'Participios irregulares — los más importantes',text:'Hay que memorizarlos. Son muy frecuentes.',
+table:{h:['Infinito','Participio','Infinito','Participio'],rows:[['fare','fatto','dire','detto'],['essere','stato','avere','avuto'],['bere','bevuto','leggere','letto'],['scrivere','scritto','aprire','aperto'],['chiudere','chiuso','prendere','preso'],['mettere','messo','vedere','visto'],['venire','venuto','rimanere','rimasto'],['nascere','nato','morire','morto']]},
+examples:[{it:'Hai fatto la spesa? No, non ho ancora fatto niente.',es:'¿Hiciste las compras? No, todavía no hice nada.'},{it:'Ho letto quel libro? Sì, l\'ho già letto.',es:'¿Leíste ese libro? Sí, ya lo leí.'}],
+tip:"💡 Il participio con i pronomi diretti concuerda: 'L'ho letta' (la revista, fem.) / 'L'ho letto' (el libro, masc.)."},
+{label:'Essere o avere?',title:'¿Qué auxiliar usar?',text:'La regla más importante del passato prossimo.',
+table:{h:['ESSERE','AVERE'],rows:[['Verbos de movimiento (andare, venire, partire, arrivare, tornare, uscire, entrare, cadere)','Verbos transitivos (ho mangiato, ho letto, ho visto)'],['Verbos de estado (stare, restare, rimanere)','Verbi modali en muchos casos (ho potuto)'],['Verbi riflessivi (mi sono alzato)','Casi todos los verbos -ARE regulares'],['Nascere, morire, diventare, sembrare','Lavorare, parlare, studiare, mangiare…']]},
+examples:[{it:'Stamattina mi sono alzata alle 7, sono uscita alle 8 e sono arrivata in ufficio alle 9.',es:'Esta mañana me levanté a las 7, salí a las 8 y llegué a la oficina a las 9.'}],
+tip:''}
+],
+exercises:[{type:'fill',q:'Passato prossimo di "andare" (io, fem.): ___',correct:'sono andata'},{type:'multi',q:'"Ho scritto una lettera" usa avere perché…',opts:['scrivere è un verbo di moto','scrivere è un verbo transitivo','scrivere è irregolare'],correct:'scrivere è un verbo transitivo'},{type:'fill',q:'Participio di "fare": ___',correct:'fatto'},{type:'multi',q:'"Sono nata a Montevideo" — la concordancia es femenina porque…',opts:['la ciudad es femenina','el sujeto que habla es mujer','nascere es femenino'],correct:'el sujeto que habla es mujer'},{type:'fill',q:'Completá: Ieri ___ (io, leggere) un articolo interessante.',correct:'ho letto'},{type:'multi',q:'"Non ho ancora mangiato" significa…',opts:['Ya comí','Todavía no comí','No quiero comer'],correct:'Todavía no comí'}]},
+
+// ── L7: IMPERFETTO ──
+{id:6,tag:'Unidad 2 · Lección 7',title:"L'imperfetto",desc:'Imperfecto indicativo — hábitos y estados en el pasado, descripción, acciones simultáneas.',time:'25 min',level:'Elemental',topic:'Tiempos verbales',
+summary:[{it:'-ARE: parlav-o, -i, -a, -amo, -ate, -ano',es:''},{it:'-ERE: legge-vo, -vi, -va, -vamo, -vate, -vano',es:''},{it:'-IRE: dormi-vo, -vi, -va, -vamo, -vate, -vano',es:''},{it:'Hábito: "da bambino giocavo"',es:'de niño jugaba'},{it:'Descripción pasada: "era bello"',es:'era lindo'},{it:'Mientras: "mentre guardavo la TV…"',es:'mientras miraba la tele…'}],
+vocab:[{e:'👶',it:'da bambino/a',pron:'',es:'de niño/a'},{e:'🏫',it:'da piccolo/a',pron:'',es:'de pequeño/a'},{e:'🔄',it:'di solito',pron:'',es:'normalmente / generalmente'},{e:'📅',it:'ogni giorno',pron:'',es:'todos los días'},{e:'🌙',it:'la sera',pron:'',es:'por las noches'},{e:'☀️',it:'la mattina',pron:'',es:'por las mañanas'},{e:'⏰',it:'spesso',pron:'[ˈspesso]',es:'a menudo'},{e:'🔁',it:'sempre',pron:'[ˈsempre]',es:'siempre'},{e:'❌',it:'non … mai',pron:'',es:'nunca'},{e:'💭',it:'a volte',pron:'',es:'a veces'}],
+grammar:[
+{label:'Formazione',title:'Formación del imperfetto',text:'Muy regular — solo "essere" es irregular. Se forma sobre la raíz del infinitivo.',
+table:{h:['Pronombre','PARLARE','LEGGERE','DORMIRE','ESSERE'],rows:[['io','parlavo','leggevo','dormivo','ero'],['tu','parlavi','leggevi','dormivi','eri'],['lui/lei','parlava','leggeva','dormiva','era'],['noi','parlavamo','leggevamo','dormivamo','eravamo'],['voi','parlavate','leggevate','dormivate','eravate'],['loro','parlavano','leggevano','dormivano','erano']]},
+examples:[{it:'Da piccola abitavo in campagna e giocavo con gli animali.',es:'De pequeña vivía en el campo y jugaba con los animales.'},{it:'Mia nonna era una donna molto forte.',es:'Mi abuela era una mujer muy fuerte.'}],
+tip:'💡 Solo "essere" es irregular en imperfecto. Todos los demás verbos (incluso fare, dire, bere) son regulares con su raíz histórica: facevo, dicevo, bevevo.'},
+{label:'Usi dell\'imperfetto',title:'¿Cuándo usar el imperfecto?',text:'Cinco usos principales del imperfecto.',
+table:{h:['Uso','Señal','Ejemplo'],rows:[['Hábito pasado','di solito, sempre, ogni…','Mangiavo pizza ogni venerdì.'],['Estado o descripción','era, aveva, si sentiva…','Era stanco e aveva fame.'],['Acción en curso (fue interrumpida)','mentre + imperfetto','Mentre dormivo, è arrivato.'],['Edad en el pasado','aveva X anni','Aveva dieci anni.'],['Cortesía','vorrei → volevo','Volevo un caffè.'],['Dos acciones simultáneas','mentre, quando','Leggevo mentre aspettavo.']]},
+examples:[{it:'Mentre guardavo la TV, è arrivato Marco. (imperfetto + pass. prossimo)',es:'Mientras miraba la tele, llegó Marco.'},{it:'Da studente uscivo spesso, ora non ho più tempo.',es:'De estudiante salía seguido, ahora ya no tengo tiempo.'}],
+tip:"⚠️ CLAVE del examen: mentre + imperfetto (acción larga) + passato prossimo (interrupción). 'Mentre mangiavo, ha telefonato il mio capo.'"}
+],
+exercises:[{type:'fill',q:'Imperfetto di "essere" 1ª pers. sing.: io ___',correct:'ero'},{type:'multi',q:'"Da bambina giocavo sempre fuori" → il imperfetto indica…',opts:['una azione puntuale','un\'abitudine passata','una azione futura'],correct:"un'abitudine passata"},{type:'fill',q:'Imperfetto di "leggere" 3ª pl.: loro ___',correct:'leggevano'},{type:'multi',q:'"Mentre dormivo, è arrivato Marco" — quale tempo descrive l\'azione di fondo?',opts:['è arrivato','dormivo','entrambi'],correct:'dormivo'},{type:'fill',q:'Traducí: "De pequeño siempre comía pizza."',correct:'Da piccolo mangiavo sempre la pizza.'}]},
+
+// ── L8: FUTURO ──
+{id:7,tag:'Unidad 2 · Lección 8',title:'Il futuro semplice',desc:'Futuro simple — conjugación, irregulares, usos y futuro de probabilidad.',time:'25 min',level:'Elemental',topic:'Tiempos verbales',
+summary:[{it:'-ARE: parler-ò, -ai, -à, -emo, -ete, -anno',es:''},{it:'-ERE: legger-ò, -ai, -à, -emo, -ete, -anno',es:''},{it:'-IRE: dormir-ò, -ai, -à, -emo, -ete, -anno',es:''},{it:'essere → sarò',es:'venire → verrò'},{it:'avere → avrò',es:'fare → farò'},{it:'Prob.: "Avrà 40 anni"',es:'Tendrá unos 40 años'}],
+vocab:[{e:'🔮',it:'domani',pron:'[doˈmani]',es:'mañana'},{e:'📅',it:'la settimana prossima',pron:'',es:'la semana que viene'},{e:'🌟',it:'il mese prossimo',pron:'',es:'el mes próximo'},{e:'📆',it:'il prossimo anno',pron:'',es:'el año próximo'},{e:'⏳',it:'fra poco',pron:'',es:'dentro de un rato'},{e:'🎯',it:'un giorno',pron:'',es:'algún día'},{e:'🌍',it:'in futuro',pron:'',es:'en el futuro'},{e:'💭',it:'forse',pron:'[ˈforse]',es:'quizás / tal vez'},{e:'🤔',it:'probabilmente',pron:'',es:'probablemente'},{e:'✨',it:'sicuramente',pron:'',es:'seguramente'}],
+grammar:[
+{label:'Formazione',title:'Formación del futuro',text:'En el futuro, la -e del infinitivo se reemplaza por las terminaciones. Los verbos -ARE cambian la A en E.',
+table:{h:['Pronombre','PARLARE','LEGGERE','DORMIRE'],rows:[['io','parlerò','leggerò','dormirò'],['tu','parlerai','leggerai','dormirai'],['lui/lei','parlerà','leggerà','dormirà'],['noi','parleremo','leggeremo','dormiremo'],['voi','parlerete','leggerete','dormirete'],['loro','parleranno','leggeranno','dormiranno']]},
+examples:[{it:'Domani parlerò con il mio capo del contratto.',es:'Mañana hablaré con mi jefe sobre el contrato.'},{it:'Il prossimo anno andremo in vacanza in Sicilia.',es:'El año próximo iremos de vacaciones a Sicilia.'}],
+tip:'💡 Atención al acento: parlerò / parlerà (con acento) en 1ª y 3ª persona singular.'},
+{label:'Irregolari',title:'Futuros irregulares principales',text:'Algunos verbos tienen una raíz irregular en el futuro.',
+table:{h:['Infinito','Futuro (io)','Infinito','Futuro (io)'],rows:[['essere','sarò','avere','avrò'],['andare','andrò','venire','verrò'],['fare','farò','dire','dirò'],['potere','potrò','volere','vorrò'],['dovere','dovrò','sapere','saprò'],['rimanere','rimarrò','tenere','terrò']]},
+examples:[{it:'Non potrò venire alla festa, devo lavorare.',es:'No podré venir a la fiesta, tengo que trabajar.'},{it:'Sarò a Milano la settimana prossima.',es:'Estaré en Milán la semana próxima.'}],
+tip:"💡 El futuro también se usa para expresar probabilidad o suposición: 'Avrà quarant'anni' (Tendrá unos cuarenta años) · 'Dove sarà?' (¿Dónde estará?)."}
+],
+exercises:[{type:'fill',q:'Futuro di "essere" 1ª pers. sing.: ___',correct:'sarò'},{type:'multi',q:'"Domani parlerò con il direttore" expresa…',opts:['una azione passata','un piano futuro','un\'abitudine'],correct:'un piano futuro'},{type:'fill',q:'Futuro di "fare" 3ª pers. pl.: loro ___',correct:'faranno'},{type:'multi',q:'"Avrà trent\'anni" significa probablemente…',opts:['Tendrá exactamente 30 años','Tendrá unos 30 años (suposición)','Quiero que tenga 30 años'],correct:'Tendrá unos 30 años (suposición)'},{type:'fill',q:'Traducí: "El año próximo iré a vivir en Italia."',correct:"L'anno prossimo andrò a vivere in Italia."}]},
+
+// ── L9: CONDIZIONALE ──
+{id:8,tag:'Unidad 2 · Lección 9',title:'Il condizionale',desc:'Condicional presente — peticiones corteses, deseos, hipótesis, consejos.',time:'25 min',level:'Intermedio',topic:'Tiempos verbales',
+summary:[{it:'Formazione = raíz futuro + -ei,-esti,-ebbe,-emmo,-este,-ebbero',es:''},{it:'vorrei',es:'quisiera (más cortés que voglio)'},{it:'potrei',es:'podría'},{it:'dovrei',es:'debería'},{it:'sarebbe',es:'sería'},{it:'Consejo: "Dovresti studiare."',es:'Deberías estudiar.'}],
+vocab:[{e:'🙏',it:'per favore',pron:'',es:'por favor'},{e:'😊',it:'gentilmente',pron:'',es:'amablemente'},{e:'💭',it:'per piacere',pron:'',es:'por favor (más formal)'},{e:'🤝',it:'sarebbe possibile',pron:'',es:'¿sería posible?'},{e:'✨',it:'mi piacerebbe',pron:'',es:'me gustaría'},{e:'🌟',it:'vorrei',pron:'[vorˈrɛi]',es:'quisiera'},{e:'🎯',it:'potrei',pron:'',es:'podría'},{e:'⚡',it:'dovrei',pron:'',es:'debería'},{e:'💡',it:'farei',pron:'',es:'haría'},{e:'🏠',it:'starei',pron:'',es:'estaría'}],
+grammar:[
+{label:'Formazione',title:'Formación del condizionale',text:'Misma raíz que el futuro, pero con terminaciones diferentes.',
+table:{h:['Pronombre','PARLARE','LEGGERE','ESSERE','AVERE'],rows:[['io','parlerei','leggerei','sarei','avrei'],['tu','parleresti','leggeresti','saresti','avresti'],['lui/lei','parlerebbe','leggerebbe','sarebbe','avrebbe'],['noi','parleremmo','leggeremmo','saremmo','avremmo'],['voi','parlereste','leggereste','sareste','avreste'],['loro','parlerebbero','leggerebbero','sarebbero','avrebbero']]},
+examples:[{it:'Vorrei un caffè, per favore.',es:'Quisiera un café, por favor.'},{it:'Potresti aiutarmi con questa valigia?',es:'¿Podrías ayudarme con esta valija?'}],
+tip:"💡 'Vorrei' es la forma más importante. Usarla en lugar de 'voglio' en situaciones formales o con desconocidos suma puntos en el examen oral."},
+{label:'Usi del condizionale',title:'Usos principales',text:'El condizionale tiene varios usos fundamentales en italiano.',
+table:{h:['Uso','Ejemplo','Traducción'],rows:[['Petición cortés','Vorrei un\'informazione.','Quisiera una información.'],['Deseo','Mi piacerebbe vivere in Italia.','Me gustaría vivir en Italia.'],['Consejo','Dovresti riposare.','Deberías descansar.'],['Hipótesis','Al posto tuo, studierei di più.','En tu lugar, estudiaría más.'],['Noticia no confirmada','Secondo i giornali, ci sarebbe uno sciopero.','Según los diarios, habría una huelga.'],['Propuesta','Potremmo uscire stasera?','¿Podríamos salir esta noche?']]},
+examples:[{it:'Sarebbe possibile avere un appuntamento per domani?',es:'¿Sería posible tener un turno para mañana?'}],
+tip:''}
+],
+exercises:[{type:'fill',q:'Condizionale di "volere" 1ª pers. sing.: ___',correct:'vorrei'},{type:'multi',q:'"Dovresti dormire di più" è un consiglio che significa…',opts:['Debes dormir más (oblig.)','Deberías dormir más (consejo)','Dormirías más'],correct:'Deberías dormir más (consejo)'},{type:'fill',q:'Traducí con forma cortese: "Quisiera hablar con el director."',correct:'Vorrei parlare con il direttore.'},{type:'multi',q:'"Potremmo andare al cinema stasera?" es una…',opts:['pregunta directa','propuesta o sugerencia','obbligo'],correct:'propuesta o sugerencia'},{type:'fill',q:'Condizionale di "essere" 3ª pers. sing.: ___',correct:'sarebbe'}]},
+
+// ── L10: CONGIUNTIVO ──
+{id:9,tag:'Unidad 3 · Lección 10',title:'Il congiuntivo',desc:'Subjuntivo presente y pasado — verbos disparadores, opiniones, deseos, dudas.',time:'30 min',level:'Intermedio',topic:'Tiempos verbales',
+summary:[{it:'penso che + congiuntivo',es:'creo que'},{it:'spero che + congiuntivo',es:'espero que'},{it:'voglio che + congiuntivo',es:'quiero que'},{it:'è importante che + congiuntivo',es:'es importante que'},{it:'sebbene / benché + congiuntivo',es:'aunque'},{it:'affinché + congiuntivo',es:'para que'}],
+vocab:[{e:'💭',it:'pensare che',pron:'',es:'pensar que'},{e:'🙏',it:'sperare che',pron:'',es:'esperar que'},{e:'🤔',it:'credere che',pron:'',es:'creer que'},{e:'😰',it:'temere che',pron:'',es:'temer que'},{e:'❓',it:'dubitare che',pron:'',es:'dudar que'},{e:'❗',it:'è necessario che',pron:'',es:'es necesario que'},{e:'⭐',it:'è meglio che',pron:'',es:'es mejor que'},{e:'😮',it:'sembra che',pron:'',es:'parece que'},{e:'🎯',it:'affinché',pron:'',es:'para que'},{e:'🌧️',it:'benché',pron:'',es:'aunque'}],
+grammar:[
+{label:'Congiuntivo presente',title:'Formación del subjuntivo presente',text:'Se usa en oraciones subordinadas después de ciertos verbos y expresiones.',
+table:{h:['Pronombre','PARLARE','LEGGERE','DORMIRE','ESSERE','AVERE'],rows:[['io','parli','legga','dorma','sia','abbia'],['tu','parli','legga','dorma','sia','abbia'],['lui/lei','parli','legga','dorma','sia','abbia'],['noi','parliamo','leggiamo','dormiamo','siamo','abbiamo'],['voi','parliate','leggiate','dormiate','siate','abbiate'],['loro','parlino','leggano','dormano','siano','abbiano']]},
+examples:[{it:'Penso che lei abbia ragione.',es:'Creo que ella tiene razón.'},{it:'È importante che tu studi ogni giorno.',es:'Es importante que estudies todos los días.'}],
+tip:'⚠️ Las 3 primeras personas sing. son IGUALES en el congiuntivo. Para evitar ambigüedad se agrega el pronombre: "Penso che lui/lei/io parli."'},
+{label:'Verbi che reggono il congiuntivo',title:'¿Qué dispara el subjuntivo?',text:'El congiuntivo aparece siempre en la frase subordinada cuando la principal expresa:',
+table:{h:['Categoría','Verbos','Ejemplo'],rows:[['Opinión','pensare, credere, ritenere','Penso che sia vero.'],['Deseo/voluntad','volere, desiderare, sperare','Voglio che tu venga.'],['Emoción','essere contento, temere','Sono contento che tu sia qui.'],['Duda','dubitare, non essere sicuro','Dubito che possa venire.'],['Impersonale','è importante, è necessario','È meglio che aspetti.'],['Concessione','benché, sebbene, nonostante','Benché sia tardi, resto.']]},
+examples:[{it:'Spero che tu possa venire alla mia festa.',es:'Espero que puedas venir a mi fiesta.'},{it:'Benché sia stanca, continuo a lavorare.',es:'Aunque esté cansada, sigo trabajando.'}],
+tip:"💡 El congiuntivo solo se usa cuando los sujetos de las dos frases son DIFERENTES. Si son el mismo → infinitivo: 'Voglio venire' (yo quiero, yo voy) vs 'Voglio che tu venga' (yo quiero, vos venís)."}
+],
+exercises:[{type:'fill',q:'Congiuntivo di "essere" tutte le persone sing.: ___',correct:'sia'},{type:'multi',q:'"Penso che Maria ___ a casa." (essere)',opts:['è','sia','sarà'],correct:'sia'},{type:'fill',q:'Completá: È importante che voi ___ (studiare)',correct:'studiate'},{type:'multi',q:'¿Cuándo NO se usa il congiuntivo?',opts:['Cuando los sujetos son diferentes','Cuando los sujetos son iguales (→ infinitivo)','Después de "che"'],correct:'Cuando los sujetos son iguales (→ infinitivo)'},{type:'fill',q:'Traducí: "Aunque sea difícil, lo haré."',correct:'Benché sia difficile, lo farò.'}]},
+
+// ── L11: PERIODO IPOTETICO ──
+{id:10,tag:'Unidad 3 · Lección 11',title:'Periodo ipotetico',desc:'Las tres hipótesis del italiano — real, posible e irreal.',time:'25 min',level:'Intermedio',topic:'Tiempos verbales',
+summary:[{it:'Tipo I: se + presente → futuro',es:'"Se studi, imparerai." (real)'},{it:'Tipo II: se + congiuntivo imperfetto → condizionale',es:'"Se studiassi, imparerei." (posible)'},{it:'Tipo III: se + congiuntivo trapassato → condizionale passato',es:'"Se avessi studiato, avrei imparato." (irreal)'},{it:'Tipo I = situación probable',es:'Se ho tempo, vengo.'},{it:'Tipo II = hipotético / consejo',es:'Se fossi in te, studierei.'},{it:'Tipo III = pasado irrealizable',es:'Se fossi venuto, avresti visto.'}],
+vocab:[{e:'💭',it:'se',pron:'[se]',es:'si'},{it:'altrimenti',e:'↔️',pron:'',es:'de lo contrario'},{e:'🔄',it:'nel caso in cui',pron:'',es:'en caso de que'},{e:'🌟',it:'a meno che',pron:'',es:'a menos que'},{e:'⭐',it:'purché',pron:'',es:'siempre que / con tal de que'},{e:'✨',it:'qualora',pron:'',es:'en caso de que (formal)'},{e:'❗',it:'magari',pron:'[maˈɡari]',es:'ojalá / quizás'},{e:'😔',it:'purtroppo',pron:'',es:'desgraciadamente'},{e:'😊',it:'per fortuna',pron:'',es:'por suerte'},{e:'🎯',it:'comunque',pron:'',es:'de todos modos / sin embargo'}],
+grammar:[
+{label:'I tre tipi',title:'Las tres hipótesis',text:'El italiano distingue tres tipos de hipótesis según su probabilidad de realizarse.',
+table:{h:['Tipo','Estructura','Ejemplo','Significado'],rows:[['I — Real/probable','se + presente → futuro','Se ho tempo, vengo.','Si tengo tiempo, voy. (probable)'],['I — también','se + presente → presente','Se sei stanco, dormi.','Si estás cansado, dormí.'],['II — Posible/hipotético','se + cong. imperfetto → condizionale','Se avessi tempo, verrei.','Si tuviera tiempo, vendría.'],['II — consejo','se + cong. imperfetto → condizionale','Se fossi in te, studierei.','Si fuera vos, estudiaría.'],['III — Irreale passato','se + cong. trapassato → cond. passato','Se avessi studiato, avrei passato.','Si hubiera estudiado, habría aprobado.']]},
+examples:[{it:'Se mi aiuti, finiremo prima.',es:'Si me ayudás, terminamos antes. (Tipo I)'},{it:'Se vincessi alla lotteria, comprerei una casa in Italia.',es:'Si ganara la lotería, compraría una casa en Italia. (Tipo II)'},{it:'Se avessi studiato di più, avrei superato l\'esame.',es:'Si hubiera estudiado más, habría aprobado el examen. (Tipo III)'}],
+tip:"💡 Tipo II — congiuntivo imperfetto de essere: 'fossi'. MUY usado: 'Se fossi in te...' (Si fuera vos...) → para dar consejos. Muy frecuente en el examen."}
+],
+exercises:[{type:'multi',q:'"Se ho tempo, vengo" es hipótesis tipo…',opts:['I — real/probable','II — posible','III — irreal pasado'],correct:'I — real/probable'},{type:'fill',q:'Completá tipo II: Se ___ in te, studierei di più. (essere)',correct:'fossi'},{type:'multi',q:'"Se avessi studiato, avrei passato l\'esame" indica…',opts:['algo que puede pasar','algo que no pasó en el pasado','algo que pasará'],correct:'algo que no pasó en el pasado'},{type:'fill',q:'Traducí tipo I: "Si estudias, aprenderás."',correct:'Se studi, imparerai.'}]},
+
+// ── L12: PRONOMI RELATIVI E RIFLESSIVI ──
+{id:11,tag:'Unidad 3 · Lección 12',title:'Pronomi relativi e riflessivi',desc:'Che, cui, il quale — pronombres relativos. Verbos reflexivos y su conjugación.',time:'25 min',level:'Intermedio',topic:'Pronombres',
+summary:[{it:'che = que (sujeto u objeto directo)',es:'"Il libro che leggo"'},{it:'cui = que / quien (prep + pronombre)',es:'"La persona con cui parlo"'},{it:'il quale / la quale',es:'forma más formal de "cui"'},{it:'mi lavo, ti lavi, si lava…',es:'verbos reflexivos'},{it:'alzarsi, vestirsi, svegliarsi',es:'levantarse, vestirse, despertarse'},{it:'Al passato: "mi sono alzato"',es:'siempre con essere'}],
+vocab:[{e:'🪞',it:'lavarsi',pron:'',es:'lavarse'},{e:'⏰',it:'svegliarsi',pron:'',es:'despertarse'},{e:'🛏️',it:'alzarsi',pron:'',es:'levantarse'},{e:'👗',it:'vestirsi',pron:'',es:'vestirse'},{e:'😴',it:'addormentarsi',pron:'',es:'dormirse'},{e:'🪥',it:'pettinarsi',pron:'',es:'peinarse'},{e:'😊',it:'sentirsi',pron:'',es:'sentirse'},{e:'💪',it:'prepararsi',pron:'',es:'prepararse'},{e:'🤝',it:'chiamarsi',pron:'',es:'llamarse'},{e:'😡',it:'arrabbiarsi',pron:'',es:'enojarse'}],
+grammar:[
+{label:'Pronomi relativi',title:'Che, cui, il quale',text:'"Che" es invariable y es el pronombre relativo más usado. "Cui" se usa siempre con preposición.',
+table:{h:['Pronombre','Uso','Ejemplo','Traducción'],rows:[['che','sujeto o complemento directo','Il libro che leggo è bello.','El libro que leo es lindo.'],['che','sujeto (persona o cosa)','La ragazza che parla è Maria.','La chica que habla es María.'],['cui','con preposición (in, di, a, con, su…)','La città in cui abito è Roma.','La ciudad en la que vivo es Roma.'],['cui','con "il cui" = posesivo','Il ragazzo la cui sorella è medica.','El chico cuya hermana es médica.'],['il quale / la quale','alternativa formal de "cui"','La donna con la quale lavoro.','La mujer con la cual trabajo.']]},
+examples:[{it:'Il corso che sto facendo è molto interessante.',es:'El curso que estoy haciendo es muy interesante.'},{it:'La città in cui sono nata si chiama Montevideo.',es:'La ciudad en la que nací se llama Montevideo.'}],
+tip:"💡 Para el examen: 'che' es suficiente en el 90% de los casos. 'Cui' SOLO con preposición: a cui, di cui, con cui, in cui, da cui, su cui."},
+{label:'Verbi riflessivi',title:'Verbos reflexivos — presente',text:'El sujeto hace la acción sobre sí mismo. El pronombre reflexivo va ANTES del verbo.',
+table:{h:['Pronombre','Pron. rifl.','LAVARSI','ALZARSI'],rows:[['io','mi','mi lavo','mi alzo'],['tu','ti','ti lavi','ti alzi'],['lui/lei','si','si lava','si alza'],['noi','ci','ci laviamo','ci alziamo'],['voi','vi','vi lavate','vi alzate'],['loro','si','si lavano','si alzano']]},
+examples:[{it:'Mi sveglio alle 7, mi alzo alle 7:15 e mi vesto in fretta.',es:'Me despierto a las 7, me levanto a las 7:15 y me visto rápido.'},{it:'Come ti chiami? Mi chiamo Lucia.',es:'¿Cómo te llamás? Me llamo Lucía.'}],
+tip:'⚠️ Al passato prossimo todos los verbos reflexivos usan essere como auxiliar, y el participio concuerda: "Mi sono alzato/a" · "Si sono vestiti/e".'}
+],
+exercises:[{type:'multi',q:'"Il libro che leggo" — "che" es…',opts:['sujeto del relativo','complemento directo del relativo','objeto indirecto'],correct:'complemento directo del relativo'},{type:'fill',q:'Completá: La città ___ cui abito è Roma.',correct:'in'},{type:'multi',q:'"Mi sono alzata alle 8" usa essere perché…',opts:['alzarsi è irregolare','è un verbo riflessivo','è un verbo di moto'],correct:'è un verbo riflessivo'},{type:'fill',q:'Coniuga "svegliarsi" 1ª pers. sing. passato prossimo:',correct:'mi sono svegliato/a'}]},
+
+// ── L13: PRESENTAZIONI E LAVORO ──
+{id:12,tag:'Unidad 4 · Lección 13',title:'Presentazioni e lavoro',desc:'Saludos, presentaciones, vocabulario laboral, entrevistas de trabajo.',time:'25 min',level:'Intermedio',topic:'Comunicazione',
+summary:[{it:'Mi chiamo / Sono…',es:'Me llamo / Soy…'},{it:'Sono di nazionalità uruguaiana',es:'Soy de nacionalidad uruguaya'},{it:'Lavoro come / nel settore di…',es:'Trabajo como / en el sector de…'},{it:'Ho esperienza in…',es:'Tengo experiencia en…'},{it:'Vorrei candidarmi per…',es:'Quisiera postularme para…'},{it:'Quali sono i requisiti?',es:'¿Cuáles son los requisitos?'}],
+vocab:[{e:'🤝',it:'il colloquio di lavoro',pron:'',es:'la entrevista de trabajo'},{e:'📋',it:'il curriculum vitae',pron:'',es:'el CV'},{e:'💼',it:"l'esperienza lavorativa",pron:'',es:'la experiencia laboral'},{e:'🎓',it:'il titolo di studio',pron:'',es:'el título académico'},{e:'⏰',it:"l'orario di lavoro",pron:'',es:'el horario de trabajo'},{e:'💰',it:'la retribuzione',pron:'',es:'la remuneración'},{e:'📝',it:'il contratto',pron:'',es:'el contrato'},{e:'👔',it:'il settore',pron:'',es:'el sector'},{e:'🏭',it:"l'azienda",pron:'',es:'la empresa'},{e:'📊',it:'il responsabile',pron:'',es:'el responsable / jefe'}],
+grammar:[
+{label:'Presentarsi formalmente',title:'Presentación formal completa',text:'Estructura para una entrevista de trabajo o presentación profesional.',
+table:{h:['Elemento','Struttura','Esempio'],rows:[['Nome','Mi chiamo + nome','Mi chiamo Lucia Torres.'],['Nazionalità','Sono + nazionalità','Sono uruguaiana.'],['Città','Vengo da / Sono di','Vengo da Montevideo.'],['Professione','Lavoro come / Sono + prof.','Lavoro come logista.'],['Esperienza','Ho X anni di esperienza in','Ho 5 anni di esperienza nella logistica.'],['Studi','Ho una laurea in','Ho una laurea in economia.'],['Obiettivo','Vorrei / Sono qui per','Vorrei lavorare nel settore…']]},
+examples:[{it:'Buongiorno, mi chiamo Lucia. Sono uruguaiana e abito a Roma da tre anni. Ho una laurea in economia e lavoro nel settore della logistica.',es:'Buenos días, me llamo Lucía. Soy uruguaya y vivo en Roma desde hace tres años. Tengo un título en economía y trabajo en el sector de la logística.'}],
+tip:'💡 En el examen oral del CILS tenés 2 minutos de presentación libre. Preparala de memoria con estos elementos.'}
+],
+exercises:[{type:'fill',q:'¿Cómo decís "tengo 5 años de experiencia"?',correct:'Ho cinque anni di esperienza.'},{type:'multi',q:'"Vorrei candidarmi per questa posizione" significa…',opts:['Quisiera postularme para este puesto','Me postulé para este puesto','Rechacé este puesto'],correct:'Quisiera postularme para este puesto'},{type:'fill',q:'Traducí: "Soy contadora y trabajo en una empresa de logística."',correct:'Sono contabile e lavoro in un\'azienda di logistica.'},{type:'multi',q:'"Il colloquio" es…',opts:['el contrato','la entrevista de trabajo','el curriculum'],correct:'la entrevista de trabajo'}]},
+
+// ── L14: CASA E FAMIGLIA ──
+{id:13,tag:'Unidad 4 · Lección 14',title:'Casa, famiglia e vita quotidiana',desc:'Vivienda, mobiliario, miembros de la familia, rutina diaria.',time:'25 min',level:'Intermedio',topic:'Vita quotidiana',
+summary:[{it:'la famiglia: marito, moglie, figli, nonni…',es:'marido, esposa, hijos, abuelos…'},{it:'la casa: soggiorno, cucina, bagno, camera',es:'sala, cocina, baño, dormitorio'},{it:'affitto vs acquisto',es:'alquiler vs compra'},{it:'la routine: mi sveglio, faccio colazione…',es:'me despierto, desayuno…'},{it:'Aggettivi possessivi senza articolo',es:'mio padre, mia madre (no "il mio")'},{it:'le preposizioni di luogo',es:'in cucina, sul tavolo, vicino a…'}],
+vocab:[{e:'🛋️',it:'il soggiorno',pron:'[sodˈdʒorno]',es:'la sala/living'},{e:'🍳',it:'la cucina',pron:'[kuˈtʃina]',es:'la cocina'},{e:'🛏️',it:'la camera da letto',pron:'',es:'el dormitorio'},{e:'🚿',it:'il bagno',pron:'[ˈbaɲo]',es:'el baño'},{e:'🏠',it:'il piano',pron:'',es:'el piso/planta'},{e:'🔑',it:'le chiavi',pron:'[ˈkjavi]',es:'las llaves'},{e:'📄',it:"l'affitto",pron:'',es:'el alquiler'},{e:'👨‍👩‍👧',it:'i genitori',pron:'',es:'los padres'},{e:'👶',it:'il bambino',pron:'',es:'el niño'},{e:'💑',it:'la coppia',pron:'',es:'la pareja'}],
+grammar:[
+{label:'La routine quotidiana',title:'Rutina diaria con verbi riflessivi',text:'Los verbos reflexivos son clave para describir la rutina diaria.',
+table:{h:['Ora','Attività','In italiano'],rows:[['7:00','despertarse','mi sveglio'],['7:15','levantarse','mi alzo'],['7:30','ducharse','mi faccio la doccia'],['7:45','vestirse','mi vesto'],['8:00','desayunar','faccio colazione'],['8:30','ir a trabajar','vado al lavoro'],['13:00','almorzar','mangio / pranzo'],['18:00','volver a casa','torno a casa'],['22:30','acostarse','mi corico / vado a letto']]},
+examples:[{it:'Di solito mi sveglio alle sette, mi faccio la doccia e poi faccio colazione con il caffè.',es:'Normalmente me despierto a las siete, me ducho y después desayuno con café.'}],
+tip:"💡 'Fare colazione' = desayunar · 'Pranzare' = almorzar · 'Cenare' = cenar. Verbos transitivos, sin reflexivo."}
+],
+exercises:[{type:'fill',q:'¿Cómo se dice "me levanto a las 7"?',correct:'Mi alzo alle sette.'},{type:'multi',q:'¿Cuál es correcto para "mi padre"?',opts:['il mio padre','mio padre','mio il padre'],correct:'mio padre'},{type:'fill',q:'Traducí la rutina: "Me visto, desayuno y voy al trabajo."',correct:'Mi vesto, faccio colazione e vado al lavoro.'},{type:'multi',q:'"Il soggiorno" es…',opts:['el baño','la cocina','la sala/living'],correct:'la sala/living'}]},
+
+// ── L15: SALUTE E BUROCRAZIA ──
+{id:14,tag:'Unidad 4 · Lección 15',title:'Salute e burocrazia',desc:'Visita médica, medicamentos, urgencias. Documentos, permiso de residencia, municipio.',time:'30 min',level:'Intermedio',topic:'Vita pratica',
+summary:[{it:'Ho mal di + parte del corpo',es:'Me duele el/la…'},{it:'Devo prendere un appuntamento',es:'Debo pedir un turno'},{it:'il permesso di soggiorno',es:'el permiso de residencia'},{it:'il codice fiscale',es:'el código fiscal italiano'},{it:'Compili questo modulo (Lei)',es:'Complete este formulario (formal)'},{it:'entro X giorni',es:'dentro de X días'}],
+vocab:[{e:'🏥',it:"l'ospedale",pron:'',es:'el hospital'},{e:'💊',it:'la medicina',pron:'',es:'el medicamento'},{e:'🩺',it:'la visita medica',pron:'',es:'la consulta médica'},{e:'🚑',it:'il pronto soccorso',pron:'',es:'la guardia/urgencias'},{e:'📄',it:'il passaporto',pron:'',es:'el pasaporte'},{e:'🪪',it:'la carta di identità',pron:'',es:'el documento de identidad'},{e:'🔢',it:'il codice fiscale',pron:'',es:'el código fiscal'},{e:'📝',it:'il modulo',pron:'',es:'el formulario'},{e:'🏛️',it:'il comune',pron:'',es:'el municipio'},{e:'⏳',it:"l'appuntamento",pron:'',es:'el turno/cita'}],
+grammar:[
+{label:'Dal medico',title:'En el médico — frases clave',text:'',
+table:{h:['Situación','En italiano','Traducción'],rows:[['Dolor','Ho mal di testa/schiena/stomaco.','Tengo dolor de cabeza/espalda/estómago.'],['Síntoma','Ho la febbre / il raffreddore.','Tengo fiebre / resfrío.'],['Pedir turno','Vorrei prendere un appuntamento.','Quisiera pedir un turno.'],['Medicamento','Devo prendere questa medicina.','Debo tomar este medicamento.'],['Receta','Ho bisogno di una ricetta.','Necesito una receta.'],['Alergia','Sono allergico/a a…','Soy alérgico/a a…'],['Urgencia','Ho bisogno di aiuto urgente!','¡Necesito ayuda urgente!']]},
+examples:[{it:"Buongiorno dottore, ho mal di gola e ho la febbre da ieri. Non riesco a mangiare.",es:'Buenos días doctor, tengo dolor de garganta y tengo fiebre desde ayer. No puedo comer.'}],
+tip:"💡 Il numero di emergenza in Italia è il 118 (ambulanza). Il 112 è la polizia/carabinieri."},
+{label:'Burocrazia',title:'Trámites burocráticos — vocabulario esencial',text:'',
+table:{h:['Documento','In italiano','Dove si fa'],rows:[['Código fiscal','codice fiscale','Agenzia delle Entrate'],['DNI / ID','carta di identità','Comune (anagrafe)'],['Permiso residencia','permesso di soggiorno','Questura'],['Declaración residencia','dichiarazione di residenza','Comune'],['Cambio de dirección','cambio di indirizzo','Comune (anagrafe)'],['Ciudadanía','domanda di cittadinanza','Prefettura']]},
+examples:[{it:'Devo andare al comune per fare la dichiarazione di residenza.',es:'Debo ir al municipio para hacer la declaración de residencia.'},{it:'Il permesso di soggiorno va rinnovato ogni due anni.',es:'El permiso de residencia se renueva cada dos años.'}],
+tip:''}
+],
+exercises:[{type:'fill',q:'¿Cómo decís "tengo dolor de cabeza"?',correct:'Ho mal di testa.'},{type:'multi',q:'"Il codice fiscale" se hace en…',opts:['il comune','la Questura','l\'Agenzia delle Entrate'],correct:"l'Agenzia delle Entrate"},{type:'fill',q:'Frase formal: "Complete este formulario, por favor."',correct:'Compili questo modulo, per favore.'},{type:'multi',q:'"Ho bisogno di una ricetta" significa…',opts:['Necesito una receta (médica)','Necesito una receta (de cocina)','Necesito un formulario'],correct:'Necesito una receta (médica)'}]},
+
+// ── L16: BANCA E SERVIZI ──
+{id:15,tag:'Unidad 4 · Lección 16',title:'Banca, acquisti e servizi',desc:'Operaciones bancarias, compras, servicios públicos, reclamaciones.',time:'25 min',level:'Intermedio',topic:'Vita pratica',
+summary:[{it:'Vorrei aprire un conto corrente.',es:'Quisiera abrir una cuenta corriente.'},{it:'il bonifico bancario',es:'la transferencia bancaria'},{it:'la bolletta (luce, gas, acqua)',es:'la factura de luz, gas, agua'},{it:'Vorrei fare un reso.',es:'Quisiera hacer una devolución.'},{it:'Ho uno scontrino.',es:'Tengo el ticket.'},{it:'Quanto costa? È in saldo.',es:'¿Cuánto cuesta? Está en oferta.'}],
+vocab:[{e:'🏦',it:'la banca',pron:'',es:'el banco'},{e:'💳',it:'la carta di credito',pron:'',es:'la tarjeta de crédito'},{e:'💸',it:'il bonifico',pron:'',es:'la transferencia'},{e:'📊',it:'il conto corrente',pron:'',es:'la cuenta corriente'},{e:'🧾',it:'lo scontrino',pron:'',es:'el ticket/recibo'},{e:'📄',it:'la bolletta',pron:'',es:'la factura de servicios'},{e:'🛍️',it:'il negozio',pron:'',es:'la tienda'},{e:'💰',it:'lo sconto',pron:'',es:'el descuento'},{e:'↩️',it:'il reso',pron:'',es:'la devolución'},{e:'⚡',it:'la fornitura',pron:'',es:'el suministro'}],
+grammar:[
+{label:'Al negozio e in banca',title:'Frases útiles en tiendas y bancos',text:'',
+table:{h:['Situación','En italiano'],rows:[['Pedir algo (cortés)','Vorrei + sustantivo/infinitivo'],['Preguntar precio','Quanto costa? / Quanto vengono?'],['Pedir talla','Avete questo in taglia 42?'],['Probar ropa','Posso provarlo/a?'],['Pagar','Accettate carta / bancomat?'],['Recibo','Posso avere lo scontrino?'],['Devolución','Vorrei fare un reso / cambio.'],['Banco — abrir cuenta','Vorrei aprire un conto corrente.'],['Banco — transferencia','Devo fare un bonifico.'],['Banco — retiro','Vorrei prelevare 200 euro.']]},
+examples:[{it:"Scusi, vorrei provare questa giacca. Ce l'avete in taglia 44? Accettate la carta?",es:'Disculpe, quisiera probar esta chaqueta. ¿La tienen en talle 44? ¿Aceptan tarjeta?'}],
+tip:"💡 En Italia siempre pedí lo scontrino — es obligatorio por ley y puede controlarse en la salida."}
+],
+exercises:[{type:'fill',q:'¿Cómo pedís educadamente un café?',correct:'Vorrei un caffè, per favore.'},{type:'multi',q:'"Vorrei fare un reso" significa…',opts:['Quisiera hacer una devolución','Quisiera abrir una cuenta','Quisiera hacer una transferencia'],correct:'Quisiera hacer una devolución'},{type:'fill',q:'Traducí: "¿Aceptan tarjeta de crédito?"',correct:'Accettate la carta di credito?'},{type:'multi',q:'"Prelevare" significa…',opts:['depositar','retirar dinero','transferir'],correct:'retirar dinero'}]},
+
+// ── L17: TRASPORTI E VIAGGI ──
+{id:16,tag:'Unidad 5 · Lección 17',title:'Trasporti e indicazioni',desc:'Medios de transporte, cómo pedir y dar indicaciones, billetes, viajes.',time:'25 min',level:'Intermedio',topic:'Vita pratica',
+summary:[{it:'Scusi, come arrivo a…?',es:'Disculpe, ¿cómo llego a…?'},{it:'Vada dritto / Giri a destra',es:'Vaya recto / Doble a la derecha'},{it:'il biglietto di andata e ritorno',es:'el pasaje de ida y vuelta'},{it:'il treno è in ritardo',es:'el tren tiene retraso'},{it:'A piedi ci vogliono 10 minuti.',es:'Caminando son 10 minutos.'},{it:'Devo cambiare a…',es:'Tengo que hacer combinación en…'}],
+vocab:[{e:'🚂',it:'il treno',pron:'',es:'el tren'},{e:'🚌',it:"l'autobus",pron:'',es:'el colectivo/bus'},{e:'✈️',it:"l'aereo",pron:'',es:'el avión'},{e:'🚇',it:'la metropolitana',pron:'',es:'el subte/metro'},{e:'🎫',it:'il biglietto',pron:'',es:'el boleto/pasaje'},{e:'🗺️',it:'le indicazioni',pron:'',es:'las indicaciones'},{e:'🚦',it:'il semaforo',pron:'',es:'el semáforo'},{e:'↗️',it:'a destra',pron:'',es:'a la derecha'},{e:'↖️',it:'a sinistra',pron:'',es:'a la izquierda'},{e:'⬆️',it:'dritto / avanti',pron:'',es:'recto / adelante'}],
+grammar:[
+{label:'Chiedere e dare indicazioni',title:'Pedir y dar direcciones',text:'Usa el imperativo formal (Lei) para dar indicaciones educadas.',
+table:{h:['Expresión','Significado'],rows:[['Vada dritto.','Vaya recto.'],['Giri a destra / a sinistra.','Doble a la derecha / izquierda.'],['Prenda la prima/seconda a destra.','Tome la primera/segunda a la derecha.'],['È in fondo alla strada.','Está al fondo de la calle.'],['Attraversi la piazza.','Cruce la plaza.'],['Continui fino al semaforo.','Continúe hasta el semáforo.'],['È a 5 minuti a piedi.','Está a 5 minutos a pie.'],['Non può sbagliare.','No puede equivocarse.']]},
+examples:[{it:"Scusi, come arrivo alla stazione? Vada dritto, poi giri a sinistra alla piazza e prenda la seconda a destra.",es:'Disculpe, ¿cómo llego a la estación? Vaya recto, luego doble a la izquierda en la plaza y tome la segunda a la derecha.'}],
+tip:"💡 'Scusi' = disculpe (formal, a un desconocido). 'Scusa' = disculpá (informal, a un amigo). Siempre usá 'Scusi' con desconocidos."}
+],
+exercises:[{type:'multi',q:'"Il treno è in ritardo" significa…',opts:['El tren llegó a horario','El tren tiene retraso','El tren fue cancelado'],correct:'El tren tiene retraso'},{type:'fill',q:'¿Cómo preguntás dónde está la estación (formal)?',correct:"Scusi, dov'è la stazione?"},{type:'multi',q:'"Vada dritto" es imperativo…',opts:['informal (tu)','formal (Lei)','plural (voi)'],correct:'formal (Lei)'},{type:'fill',q:'Traducí: "Tome la primera a la izquierda."',correct:'Prenda la prima a sinistra.'}]},
+
+// ── L18: TEMPO LIBERO E CULTURA ──
+{id:17,tag:'Unidad 5 · Lección 18',title:'Tempo libero e cultura italiana',desc:'Hobbies, gastronomía, fiestas italianas, expresar gustos y preferencias.',time:'25 min',level:'Intermedio',topic:'Cultura e società',
+summary:[{it:'Mi piace + sing. / Mi piacciono + pl.',es:'Me gusta / Me gustan'},{it:'Preferisco + infinito',es:'Prefiero + infinitivo'},{it:'Nel tempo libero…',es:'En mi tiempo libre…'},{it:'la cucina italiana',es:'gastronomía: pasta, pizza, gelato…'},{it:'le feste italiane',es:'Natale, Ferragosto, Carnevale…'},{it:'andare al cinema / teatro / museo',es:'ir al cine / teatro / museo'}],
+vocab:[{e:'⚽',it:'lo sport',pron:'',es:'el deporte'},{e:'🎬',it:'il cinema',pron:'',es:'el cine'},{e:'🎵',it:'la musica',pron:'',es:'la música'},{e:'📚',it:'la lettura',pron:'',es:'la lectura'},{e:'🍕',it:'la pizza',pron:'',es:'la pizza'},{e:'🍝',it:'la pasta',pron:'',es:'la pasta'},{e:'🍨',it:'il gelato',pron:'',es:'el helado'},{e:'☕',it:'il caffè',pron:'',es:'el café'},{e:'🎭',it:'il teatro',pron:'',es:'el teatro'},{e:'🌿',it:'la passeggiata',pron:'',es:'el paseo a pie'}],
+grammar:[
+{label:'Esprimere gusti',title:'Mi piace / Mi piacciono',text:'"Piacere" funciona al revés en italiano: el sujeto es lo que gusta.',
+table:{h:['Estructura','Ejemplo','Traducción'],rows:[['mi piace + singular','Mi piace il caffè.','Me gusta el café.'],['mi piacciono + plural','Mi piacciono i film.','Me gustan las películas.'],['mi piace + infinito','Mi piace leggere.','Me gusta leer.'],['ti piace? (informal)','Ti piace la pizza?','¿Te gusta la pizza?'],['le piace? (formal)','Le piace la musica?','¿Le gusta la música?'],['non mi piace','Non mi piace sciare.','No me gusta esquiar.'],['mi piacerebbe','Mi piacerebbe vivere a Roma.','Me gustaría vivir en Roma.']]},
+examples:[{it:'Mi piacciono molto i musei e la storia italiana.',es:'Me gustan mucho los museos y la historia italiana.'},{it:'Nel tempo libero preferisco leggere o fare una passeggiata.',es:'En mi tiempo libre prefiero leer o dar un paseo.'}],
+tip:"💡 Para el examen oral te preguntarán sobre hobbies. Preparate 4-5 frases con 'mi piace/piacciono', 'preferisco' y 'nel tempo libero'."}
+],
+exercises:[{type:'multi',q:'"Mi piacciono i libri" significa…',opts:['Me gusta un libro','Me gustan los libros','No me gustan los libros'],correct:'Me gustan los libros'},{type:'fill',q:'¿Cómo se dice "me gusta mucho el café"?',correct:'Mi piace molto il caffè.'},{type:'fill',q:'Traducí: "En mi tiempo libre prefiero leer."',correct:'Nel tempo libero preferisco leggere.'},{type:'multi',q:'"Mi piacerebbe vivere in Italia" usa il…',opts:['presente indicativo','condizionale presente','futuro'],correct:'condizionale presente'}]},
+
+// ── L19: GRAMMATICA AVANZATA ──
+{id:18,tag:'Unidad 5 · Lección 19',title:'Grammatica avanzata',desc:'Passivo, gerundio, participio, discorso indiretto, pronomi combinati.',time:'35 min',level:'Avanzado B1',topic:'Grammatica',
+summary:[{it:'La forma passiva: essere + participio',es:'"Il libro è stato scritto da…"'},{it:'Il gerundio: leggendo, parlando',es:'"Stando a casa, ho studiato."'},{it:'Il discorso indiretto',es:'"Ha detto che era stanco."'},{it:'Pronomi combinati: me lo, te la, glielo',es:'me lo das, te la doy, le lo digo'},{it:'Il trapassato prossimo',es:'"Quando sono arrivata, lui era già partito."'},{it:'Ci e ne',es:'"Ci vado. / Ne ho tre."'}],
+vocab:[{e:'🔄',it:'la forma passiva',pron:'',es:'la forma pasiva'},{e:'➡️',it:'il gerundio',pron:'',es:'el gerundio'},{e:'💬',it:'il discorso indiretto',pron:'',es:'el estilo indirecto'},{e:'🔗',it:'i pronomi combinati',pron:'',es:'los pronombres combinados'},{e:'⏪',it:'il trapassato',pron:'',es:'el pluscuamperfecto'},{e:'📍',it:'ci (locativo)',pron:'',es:'"ci" locativo (allí/allá)'},{e:'🔢',it:'ne (partitivo)',pron:'',es:'"ne" partitivo (de eso)'},{e:'❓',it:'la domanda indiretta',pron:'',es:'la pregunta indirecta'},{e:'✂️',it:'la proposizione finale',pron:'',es:'la oración final (per + inf.)'},{e:'⚡',it:'la proposizione causale',pron:'',es:'la causal (perché, poiché)'}],
+grammar:[
+{label:'Forma passiva',title:'La voz pasiva',text:'Essere + participio pasado (concordado). El agente va con "da".',
+table:{h:['Attivo','Passivo'],rows:[['Mario scrive la lettera.','La lettera è scritta da Mario.'],['Il direttore ha firmato il contratto.','Il contratto è stato firmato dal direttore.'],['Costruiranno un nuovo ponte.','Un nuovo ponte sarà costruito.'],['Tutti amano la pizza.','La pizza è amata da tutti.']]},
+examples:[{it:"Il Colosseo è stato costruito dai Romani nel I secolo d.C.",es:'El Coliseo fue construido por los romanos en el siglo I d.C.'},{it:'Il progetto è stato approvato dal consiglio.',es:'El proyecto fue aprobado por el consejo.'}],
+tip:'💡 Si passivante: spesso usato invece del passivo: "In Italia si mangia molta pasta." = "In Italia molta pasta viene mangiata."'},
+{label:'Pronomi combinati',title:'Combinación de pronombres',text:'Cuando hay pronombre indirecto + directo, se combinan. El indirecto va primero.',
+table:{h:['Indirecto','+ lo','+ la','+ li','+ le','+ ne'],rows:[['mi →','me lo','me la','me li','me le','me ne'],['ti →','te lo','te la','te li','te le','te ne'],['gli/le →','glielo','gliela','glieli','gliele','gliene'],['ci →','ce lo','ce la','ce li','ce le','ce ne'],['vi →','ve lo','ve la','ve li','ve le','ve ne'],['loro →','glielo','gliela','glieli','gliele','gliene']]},
+examples:[{it:'Mi dai il libro? → Me lo dai?',es:'¿Me das el libro? → ¿Me lo das?'},{it:'Gli ho detto la verità. → Gliela ho detta.',es:'Le dije la verdad. → Se la dije.'}],
+tip:"⚠️'Gli + lo = glielo' — una sola parola. 'Glielo dico' = se lo digo (a él/ella/usted/ellos)."}
+],
+exercises:[{type:'multi',q:'"La lettera è stata scritta da Marco" è…',opts:['forma attiva','forma passiva','forma riflessiva'],correct:'forma passiva'},{type:'fill',q:'Combina: "Mi dai il libro?" → "___ dai?"',correct:'Me lo'},{type:'multi',q:'"Glielo" corrisponde a…',opts:['te lo','me lo','gli + lo (a lui/lei/loro + lo)'],correct:'gli + lo (a lui/lei/loro + lo)'},{type:'fill',q:'Traducí: "El contrato fue firmado por el director."',correct:'Il contratto è stato firmato dal direttore.'}]},
+
+// ── L20: SIMULACRO ──
+{id:19,tag:'Unidad 5 · Lección 20',title:'Simulacro ed esame finale',desc:'Prueba integral de todos los contenidos. Comprensión, gramática, producción escrita y oral.',time:'40 min',level:'B1 — Final',topic:'Verifica finale',
+summary:[{it:'Revisione completa A1→B1',es:'Repaso completo del curso'},{it:'Comprensione del testo',es:'Comprensión de lectura'},{it:'Uso delle strutture',es:'Gramática en contexto'},{it:'Produzione scritta: lettera formale',es:'Carta formal / email'},{it:'Produzione orale: presentazione',es:'Presentación de 2 minutos'},{it:'Punteggio minimo CILS: 75/150',es:'Mínimo aprobatorio'}],
+vocab:[{e:'📝',it:'la traccia',pron:'',es:'el enunciado / tema'},{e:'✉️',it:'la lettera formale',pron:'',es:'la carta formal'},{e:'📧',it:"l'email formale",pron:'',es:'el email formal'},{e:'🗣️',it:"l'esposizione orale",pron:'',es:'la presentación oral'},{e:'📖',it:'la comprensione',pron:'',es:'la comprensión'},{e:'✏️',it:'la produzione',pron:'',es:'la producción (escrita/oral)'},{e:'⏱️',it:'il tempo',pron:'',es:'el tiempo'},{e:'🏆',it:'la sufficienza',pron:'',es:'el aprobado'},{e:'❓',it:'il quesito',pron:'',es:'la pregunta / ítem'},{e:'📊',it:'il punteggio',pron:'',es:'el puntaje'}],
+grammar:[
+{label:'Struttura esame CILS B1',title:'El examen CILS B1 Cittadinanza',text:'5 secciones, 30 puntos cada una. Mínimo 75/150 para aprobar.',
+table:{h:['Sección','Tiempo','Puntos','Tip'],rows:[['Comprensión lectora','50 min','30','Leé 2 veces antes de responder'],['Gramática en contexto','40 min','30','Pass. prossimo vs imperfetto es clave'],['Expresión escrita','60 min','30','"Gentile Signore/a," para cartas formales'],['Comprensión oral','30 min','30','Escuchás 2 veces cada audio'],['Expresión oral','10 min','30','Presentación + tema libre']]},
+examples:[{it:'Gentile Signora, Le scrivo per richiedere informazioni riguardo al corso di italiano per stranieri.',es:'Estimada Señora, le escribo para solicitar información sobre el curso de italiano para extranjeros.'},{it:'Mi chiamo Lucia, sono uruguaiana e abito in Italia da tre anni. Lavoro nel settore della logistica e studio italiano per migliorare le mie possibilità lavorative.',es:'Me llamo Lucía, soy uruguaya y vivo en Italia desde hace tres años. Trabajo en el sector de la logística y estudio italiano para mejorar mis posibilidades laborales.'}],
+tip:'⭐ PRESENTACIÓN ORAL (2 min): nombre + origen + dónde vivís + trabajo/estudios + familia + tiempo libre + por qué estudiás italiano. Memorizala de memoria.'},
+{label:'Revisione finale',title:'Resumen de todos los tiempos verbales',text:'',
+table:{h:['Tiempo','Uso principal','Ejemplo'],rows:[['Presente','Ahora / hábitos / verdades','Studio italiano ogni giorno.'],['Passato prossimo','Pasado reciente / acciones puntuales','Ieri ho studiato 2 ore.'],['Imperfetto','Hábito pasado / descripción / simultáneo','Da piccola studiavo il piano.'],['Futuro','Planes futuros / probabilidad','Domani studierò grammar.'],['Condizionale','Cortesía / deseo / consejo','Vorrei studiare a Roma.'],['Congiuntivo','Opinión / duda / deseo (sub.)','Penso che sia difficile.'],['Imperativo','Órdenes / instrucciones','Studia ogni giorno!']]},
+examples:[],tip:''}
+],
+exercises:[{type:'multi',q:'Para saludar en una carta formal usás…',opts:['Caro/a…','Gentile Signore/a,','Salve!'],correct:'Gentile Signore/a,'},{type:'fill',q:'¿Cuántos puntos mínimos para aprobar el CILS B1?',correct:'75'},{type:'multi',q:'"Penso che sia difficile" usa il congiuntivo perché…',opts:['penso è un verbo irregolare','expresa opinión subjetiva con sujetos distintos','difficile es un adjetivo'],correct:'expresa opinión subjetiva con sujetos distintos'},{type:'fill',q:'Traducí con tiempo correcto: "De pequeña vivía en el campo."',correct:'Da piccola abitavo in campagna.'},{type:'multi',q:'"Vorrei" es más cortés que "voglio" porque…',opts:['es futuro','es condizionale','es congiuntivo'],correct:'es condizionale'},{type:'fill',q:'Passivo: "Marco ha scritto la lettera" → "La lettera ___ ___  ___ da Marco."',correct:'è stata scritta'}]},
+
+]; // end lessons
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let lessons, editMode=false, cur=0, panel='vocab';
+let answered={}, score=0, completed=[], nextId=800, emojiCB=null;
+const EMOJIS=['👋','🌅','🌆','🙏','😊','🏡','🌍','👍','📚','✏️','🎓','💬','🍕','☕','🚂','🗺️','🏛️','🎵','❤️','⭐','🔑','📖','🌟','🍝','🚗','✈️','🎒','💊','🏥','📄','🪪','💳','📝','🏠','👨‍👩‍👧','⏰','💰','🔄','📅','🔤','🗣️'];
+const UNITS=[
+  {label:'Unidad 1 · Fundamentos',ids:[0,1,2,3]},
+  {label:'Unidad 2 · Verbos esenciales',ids:[4,5,6,7]},
+  {label:'Unidad 3 · Gramática intermedia',ids:[8,9,10,11]},
+  {label:'Unidad 4 · Comunicación práctica',ids:[12,13,14,15]},
+  {label:'Unidad 5 · Nivel B1',ids:[16,17,18,19]}
+];
+
+function loadState(){
+  try{
+    const s=localStorage.getItem('ital20_data');
+    lessons=s?JSON.parse(s):JSON.parse(JSON.stringify(DEFAULTS));
+    completed=JSON.parse(localStorage.getItem('ital20_done')||'[]');
+  }catch(e){lessons=JSON.parse(JSON.stringify(DEFAULTS))}
+}
+function save(){try{localStorage.setItem('ital20_data',JSON.stringify(lessons));localStorage.setItem('ital20_done',JSON.stringify(completed));}catch(e){}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function escQ(s){return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;')}
+
+// ═══════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════
+function renderSB(){
+  document.getElementById('sblist').innerHTML=UNITS.map(u=>`
+    <div class="ug"><div class="ul">${u.label}</div>
+    ${u.ids.map(id=>{const l=lessons[id];return`<div class="li ${id===cur?'active':''} ${completed.includes(id)?'completed':''}" onclick="goL(${id})">
+      <div class="lnum">${id+1}</div>${esc(l.title)}<div class="ldone">✓</div>
+    </div>`}).join('')}</div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function render(){
+  const l=lessons[cur]; answered={};score=0;
+  const c=document.getElementById('content');
+  const prev=cur>0?`<button class="nb" onclick="goL(${cur-1})">← L${cur}</button>`:`<button class="nb" disabled>← Anterior</button>`;
+  const next=cur<lessons.length-1?`<button class="nb pr" onclick="markDone();goL(${cur+1})">L${cur+2} →</button>`:`<button class="nb pr" onclick="markDone()">✅ Completado</button>`;
+  c.innerHTML=`
+    <div class="hero">
+      <div class="htag">${esc(l.tag)}</div>
+      <div class="htitle">${esc(l.title)}</div>
+      <div class="hdesc">${esc(l.desc)}</div>
+      <div class="hmeta"><div class="mpill">⏱ ${esc(l.time)}</div><div class="mpill">📊 ${esc(l.level)}</div><div class="mpill">🎯 ${esc(l.topic)}</div></div>
+    </div>
+    <div class="stabs">
+      <div class="stab ${panel==='vocab'?'active':''}" onclick="sp('vocab')">📖 Vocabulario</div>
+      <div class="stab ${panel==='ejer'?'active':''}" onclick="sp('ejer')">✏️ Ejercicios</div>
+      <div class="stab ${panel==='prog'?'active':''}" onclick="sp('prog')">🏆 Progreso</div>
+    </div>
+    <div class="panel ${panel==='vocab'?'active':''}" id="p-vocab">${rVocab(l)}</div>
+    <div class="panel ${panel==='ejer'?'active':''}" id="p-ejer">${rEjer(l)}</div>
+    <div class="panel ${panel==='prog'?'active':''}" id="p-prog">${rProg()}</div>
+    <div class="lnav">${prev}${next}</div>`;
+  renderSB();updPill();
+}
+
+// ── VOCAB PANEL ──
+function rVocab(l){return rSum(l)+rGram(l)+rWords(l)+(editMode?rAddWord(l):'')}
+
+function rSum(l){
+  const items=l.summary.map((s,i)=>editMode?`<div class="sitem em">
+    <input class="fe it" value="${esc(s.it)}" oninput="uS(${l.id},${i},'it',this.value)">
+    <input class="fe" value="${esc(s.es)}" oninput="uS(${l.id},${i},'es',this.value)" style="margin-top:3px">
+    <button class="bs bd" style="margin-top:4px;font-size:11px" onclick="dS(${l.id},${i})">✕</button>
+  </div>`:`<div class="sitem"><div class="sit">${esc(s.it)}</div><div class="ses">${esc(s.es)}</div></div>`).join('');
+  return `<div class="sbox"><h3>⭐ Cuadro resumen</h3><div class="sgrid">${items}</div>${editMode?`<button class="bs ba" style="margin-top:8px" onclick="aS(${l.id})">+ Agregar</button>`:''}</div>`;
+}
+
+function rGram(l){
+  return l.grammar.map((g,gi)=>{
+    const tbl=rTbl(g,gi,l.id);
+    const exs=g.examples.map((ex,ei)=>editMode?`<div class="exrow">
+      <div style="flex:1"><input class="fe it" value="${esc(ex.it)}" oninput="uGE(${l.id},${gi},${ei},'it',this.value)" style="margin-bottom:3px"><input class="fe" value="${esc(ex.es)}" oninput="uGE(${l.id},${gi},${ei},'es',this.value)"></div>
+      <button class="bs bd" style="margin-top:2px" onclick="dGE(${l.id},${gi},${ei})">✕</button>
+    </div>`:`<div class="exrow"><div><div class="exit">${esc(ex.it)}</div><div class="exes">${esc(ex.es)}</div></div></div>`).join('');
+    const t=g.tip?`<div class="tip"><strong>Nota:</strong> ${esc(g.tip)}</div>`:'';
+    const hdr=editMode?`<input class="fe" value="${esc(g.label)}" oninput="uG(${l.id},${gi},'label',this.value)" placeholder="Etiqueta" style="margin-bottom:4px">
+      <input class="fe it" value="${esc(g.title)}" oninput="uG(${l.id},${gi},'title',this.value)" placeholder="Título" style="margin-bottom:4px">
+      <textarea class="fe" rows="2" oninput="uG(${l.id},${gi},'text',this.value)">${esc(g.text)}</textarea>`
+      :`<div class="gl">${esc(g.label)}</div><div class="gt2">${esc(g.title)}</div>${g.text?`<div class="gtxt">${esc(g.text)}</div>`:''}`;
+    return `<div class="gs ${editMode?'em':''}">
+      ${hdr}${tbl}${exs}
+      ${editMode?`<button class="bs ba" style="margin-top:5px" onclick="aGE(${l.id},${gi})">+ Ejemplo</button>`:''}
+      ${t}
+      ${editMode?`<div class="ea"><button class="bs bd" onclick="dG(${l.id},${gi})">🗑 Eliminar regla</button></div>`:''}
+    </div>`;
+  }).join('')+(editMode?`<button class="bs ba" style="margin-bottom:10px" onclick="aG(${l.id})">+ Nueva regla</button>`:'');
+}
+
+function rTbl(g,gi,lid){
+  if(!g.table)return editMode?`<button class="bs ba" style="margin:6px 0 8px" onclick="aTbl(${lid},${gi})">+ Agregar tabla</button>`:'';
+  const {h,rows}=g.table;
+  if(!editMode){
+    return `<div class="gtw"><table class="gt"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,ci)=>`<td class="${ci===1?'hl':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  const ths=h.map((x,hi)=>`<th style="padding:3px 5px"><input class="tdin" value="${esc(x)}" oninput="uTH(${lid},${gi},${hi},this.value)"></th>`).join('')+`<th style="width:26px"></th>`;
+  const trs=rows.map((r,ri)=>`<tr>${r.map((c,ci)=>`<td style="padding:2px 4px"><input class="tdin ${ci===1?'hl':''}" value="${esc(c)}" oninput="uTC(${lid},${gi},${ri},${ci},this.value)"></td>`).join('')}<td><button class="di" onclick="dTR(${lid},${gi},${ri})">✕</button></td></tr>`).join('');
+  return `<div class="gtw"><table class="gt"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>
+    <div class="tbt"><button class="tabt" onclick="aTR(${lid},${gi})">+ Fila</button><button class="tabt" onclick="aTC(${lid},${gi})">+ Col</button><button class="bs bd" onclick="dTbl(${lid},${gi})">🗑 Tabla</button></div>`;
+}
+
+function rWords(l){
+  return `<p class="vhint">${editMode?'Modo edición activo.':'Tocá para revelar la traducción.'}</p>`+
+  l.vocab.map((v,i)=>editMode?`<div class="vc em">
+    <button class="ve" style="background:none;border:none;cursor:pointer;font-size:20px;padding-top:2px" onclick="openE(${l.id},${i})">${v.e}<span style="font-size:9px;color:var(--gris)">✎</span></button>
+    <div style="flex:1">
+      <input class="fe it" value="${esc(v.it)}" oninput="uV(${l.id},${i},'it',this.value)" placeholder="Italiano">
+      <input class="fe" value="${esc(v.pron)}" oninput="uV(${l.id},${i},'pron',this.value)" placeholder="Pronunciación">
+      <input class="fe" value="${esc(v.es)}" oninput="uV(${l.id},${i},'es',this.value)" placeholder="Español">
+      <div class="ea"><button class="bs bd" onclick="dV(${l.id},${i})">🗑</button></div>
+    </div>
+  </div>`:`<div class="vc" onclick="this.querySelector('.ves').classList.toggle('show')">
+    <div class="ve">${v.e}</div>
+    <div><div class="vit">${esc(v.it)}</div>${v.pron?`<div class="vpron">${esc(v.pron)}</div>`:''}<div class="ves">${esc(v.es)}</div></div>
+  </div>`).join('');
+}
+
+function rAddWord(l){
+  return `<div class="ap show" id="awp">
+    <div class="apt">➕ Nueva palabra</div>
+    <input class="fe" id="nwe" placeholder="Emoji" maxlength="4">
+    <input class="fe it" id="nwit" placeholder="En italiano">
+    <input class="fe" id="nwpron" placeholder="Pronunciación (opcional)">
+    <input class="fe" id="nwes" placeholder="En español">
+    <button class="abf show" onclick="aV(${l.id})">Agregar</button>
+  </div>`;
+}
+
+// ── EXERCISE PANEL ──
+function rEjer(l){
+  const cards=l.exercises.map((ex,i)=>rEx(ex,i,l)).join('');
+  const addP=editMode?`<div class="ap show">
+    <div class="apt">➕ Nuevo ejercicio</div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+      <button class="bs ${nET==='multi'?'bsv':'ba'}" onclick="sET('multi',this)">Opción múltiple</button>
+      <button class="bs ${nET==='fill'?'bsv':'ba'}" onclick="sET('fill',this)">Completar</button>
+    </div>
+    <input class="fe" id="neq" placeholder="Pregunta…">
+    <div id="neopw">
+      <div id="neop">
+        <div style="display:flex;gap:4px;margin-bottom:4px"><input class="fe" style="margin:0;flex:1" placeholder="Opción 1"><button class="bs bd" onclick="this.parentNode.remove()">✕</button></div>
+        <div style="display:flex;gap:4px;margin-bottom:4px"><input class="fe" style="margin:0;flex:1" placeholder="Opción 2"><button class="bs bd" onclick="this.parentNode.remove()">✕</button></div>
+      </div>
+      <button class="bs ba" onclick="aOR()">+ Opción</button>
+    </div>
+    <input class="fe" id="nea" placeholder="Respuesta correcta (texto exacto)">
+    <div style="font-size:11px;color:var(--gris);margin-bottom:5px">Para opción múltiple: copiá el texto exacto de la opción correcta.</div>
+    <button class="abf show" onclick="aEx(${l.id})">Agregar ejercicio</button>
+  </div>`:'';
+  return `<div class="scbar"><div><div class="scl">Puntuación</div><div class="scv" id="scv">0 / ${l.exercises.length}</div></div><div style="font-size:18px" id="sce">⭐</div></div>${cards}${addP}`;
+}
+
+function rEx(ex,i,l){
+  const done=answered[i]!==undefined;
+  if(!editMode){
+    if(ex.type==='multi'){
+      const opts=ex.opts.map(o=>`<button class="opt ${done?(o===ex.correct?'correct':(answered[i]===o?'wrong':'')):''}
+        " onclick="cO(this,${i},'${escQ(o)}','${escQ(ex.correct)}')" ${done?'disabled':''}>${esc(o)}</button>`).join('');
+      return `<div class="ec"><div class="enum">Ejercicio ${i+1}</div><div class="eq">${esc(ex.q)}</div><div class="opts">${opts}</div></div>`;
+    }else{
+      const val=done?answered[i]:'';
+      const ok=done&&String(val).trim().toLowerCase()===ex.correct.toLowerCase();
+      return `<div class="ec"><div class="enum">Ejercicio ${i+1}</div><div class="eq">${esc(ex.q)}</div>
+        <input class="fin ${done?(ok?'correct':'wrong'):''}" id="fi-${i}" placeholder="Escribí en italiano…" ${done?`disabled value="${escQ(val)}"`:''}>
+        <button class="cbtn" onclick="cF(${i},'${escQ(ex.correct)}')" ${done?'disabled style="opacity:.5"':''}>Verificar</button>
+        <div class="fb ${done?(ok?'show ok':'show ko'):''}" id="fb-${i}">${done?(ok?'✅ Perfetto!':'❌ Correcto: '+esc(ex.correct)):''}</div>
+      </div>`;
+    }
+  }else{
+    let opts='';
+    if(ex.type==='multi'){
+      opts=`<div style="font-size:11px;color:var(--gris);margin:4px 0;font-weight:600">Opciones:</div><div id="eo-${i}">${ex.opts.map((o,oi)=>`
+        <div style="display:flex;gap:4px;margin-bottom:4px"><input class="fe" style="margin:0;flex:1" value="${esc(o)}" oninput="uO(${l.id},${i},${oi},this.value)"><button class="bs bd" onclick="dO(${l.id},${i},${oi})">✕</button></div>`).join('')}</div>
+        <button class="bs ba" style="margin-bottom:6px" onclick="aO(${l.id},${i})">+ Opción</button>`;
+    }
+    return `<div class="ec em">
+      <div class="enum">Ej ${i+1} · ${ex.type==='multi'?'Opción múltiple':'Completar'}</div>
+      <input class="fe" value="${esc(ex.q)}" oninput="uEx(${l.id},${i},'q',this.value)">
+      ${opts}
+      <div style="font-size:11px;color:var(--gris);margin-bottom:3px">Respuesta correcta:</div>
+      <input class="fe it" value="${esc(ex.correct)}" oninput="uEx(${l.id},${i},'correct',this.value)">
+      <div class="ea em2"><button class="bs bd" onclick="dEx(${l.id},${i})">🗑 Eliminar</button></div>
+    </div>`;
+  }
+}
+
+// ── PROGRESS ──
+function rProg(){
+  const d=completed.length,t=lessons.length;
+  const units=UNITS.map(u=>{const ud=u.ids.filter(id=>completed.includes(id)).length;return`<div class="pc"><h4>${u.label}<span class="ppct">${ud}/${u.ids.length}</span></h4><div class="pt"><div class="pf" style="width:${Math.round(ud/u.ids.length*100)}%"></div></div></div>`;}).join('');
+  return `<div style="font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--v);margin-bottom:12px">Mi progreso</div>
+    <div class="pc"><h4>Total <span class="ppct">${d}/${t} lecciones</span></h4><div class="pt"><div class="pf" style="width:${Math.round(d/t*100)}%"></div></div></div>
+    ${units}
+    <div class="tip" style="margin-top:10px"><strong>📅 Sugerencia:</strong> 20-30 minutos al día es suficiente. La consistencia vale más que las sesiones largas. <em>Dai, ce la fai!</em></div>`;
+}
+
+// ═══════════════════════════════════════
+// INTERACTIONS
+// ═══════════════════════════════════════
+function sp(name){
+  panel=name;
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.mn').forEach(m=>m.classList.remove('active'));
+  const p=document.getElementById('p-'+name);if(p)p.classList.add('active');
+  document.querySelectorAll('.stab').forEach(t=>{if(t.textContent.toLowerCase().includes(name.slice(0,4)))t.classList.add('active')});
+  const mn=document.getElementById('mn-'+name);if(mn)mn.classList.add('active');
+}
+function goL(id){cur=id;panel='vocab';render();document.getElementById('content').scrollTop=0;closeSB();}
+function markDone(){if(!completed.includes(cur)){completed.push(cur);save();}renderSB();updPill();}
+function updPill(){document.getElementById('ppill').textContent=completed.length+' / '+lessons.length;}
+function toggleEdit(){
+  editMode=!editMode;
+  document.getElementById('eBtn').className='btop'+(editMode?' on':'');
+  document.getElementById('eBtn').textContent=editMode?'✅ Listo':'✏️ Editar';
+  document.getElementById('ebanner').className='ebanner'+(editMode?' show':'');
+  document.getElementById('fab').className='fab'+(editMode?' show':'');
+  render();
+}
+function toggleSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('ov').classList.toggle('show');}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('ov').classList.remove('show');}
+function scrollAdd(){const p=document.querySelector('.ap.show');if(p)p.scrollIntoView({behavior:'smooth'});}
+
+function cO(btn,idx,chosen,correct){
+  if(answered[idx]!==undefined)return;
+  answered[idx]=chosen;if(chosen===correct)score++;
+  btn.closest('.ec').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent.trim()===correct)b.classList.add('correct');});
+  if(chosen!==correct)btn.classList.add('wrong');uSc();
+}
+function cF(idx,correct){
+  const inp=document.getElementById('fi-'+idx);
+  if(!inp||answered[idx]!==undefined)return;
+  const val=inp.value.trim();answered[idx]=val;
+  const ok=val.toLowerCase()===correct.toLowerCase();
+  inp.classList.add(ok?'correct':'wrong');inp.disabled=true;
+  const fb=document.getElementById('fb-'+idx);
+  fb.textContent=ok?'✅ Perfetto!':'❌ Correcto: '+correct;
+  fb.className='fb show '+(ok?'ok':'ko');
+  if(ok)score++;uSc();
+}
+function uSc(){
+  const t=lessons[cur].exercises.length;
+  const sv=document.getElementById('scv');if(sv)sv.textContent=score+' / '+t;
+  const se=document.getElementById('sce');if(se)se.textContent=['⭐','⭐','⭐⭐','⭐⭐⭐','🏆','🏆'][Math.min(score,5)];
+}
+
+// CRUD — summary
+function uS(lid,i,f,v){const l=lessons.find(x=>x.id===lid);if(l)l.summary[i][f]=v;save();}
+function dS(lid,i){const l=lessons.find(x=>x.id===lid);if(!l||l.summary.length<=1)return;l.summary.splice(i,1);save();render();}
+function aS(lid){const l=lessons.find(x=>x.id===lid);if(l){l.summary.push({it:'Nuova frase',es:'Nueva frase'});save();render();}}
+
+// CRUD — grammar
+function uG(lid,gi,f,v){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi])l.grammar[gi][f]=v;save();}
+function dG(lid,gi){if(!confirm('¿Eliminar regla?'))return;const l=lessons.find(x=>x.id===lid);if(l){l.grammar.splice(gi,1);save();render();}}
+function aG(lid){const l=lessons.find(x=>x.id===lid);if(l){l.grammar.push({label:'Nueva regla',title:'Título',text:'Explicación.',table:null,examples:[],tip:''});save();render();}}
+function uGE(lid,gi,ei,f,v){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]&&l.grammar[gi].examples[ei])l.grammar[gi].examples[ei][f]=v;save();}
+function dGE(lid,gi,ei){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]){l.grammar[gi].examples.splice(ei,1);save();render();}}
+function aGE(lid,gi){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]){l.grammar[gi].examples.push({it:'Esempio.',es:'Ejemplo.'});save();render();}}
+
+// CRUD — table
+function aTbl(lid,gi){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]){l.grammar[gi].table={h:['Col 1','Col 2','Col 3'],rows:[['','','']]};save();render();}}
+function dTbl(lid,gi){if(!confirm('¿Quitar tabla?'))return;const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]){l.grammar[gi].table=null;save();render();}}
+function uTH(lid,gi,hi,v){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]&&l.grammar[gi].table)l.grammar[gi].table.h[hi]=v;save();}
+function uTC(lid,gi,ri,ci,v){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]&&l.grammar[gi].table)l.grammar[gi].table.rows[ri][ci]=v;save();}
+function aTR(lid,gi){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]&&l.grammar[gi].table){l.grammar[gi].table.rows.push(Array(l.grammar[gi].table.h.length).fill(''));save();render();}}
+function dTR(lid,gi,ri){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]&&l.grammar[gi].table){if(l.grammar[gi].table.rows.length<=1)return;l.grammar[gi].table.rows.splice(ri,1);save();render();}}
+function aTC(lid,gi){const l=lessons.find(x=>x.id===lid);if(l&&l.grammar[gi]&&l.grammar[gi].table){l.grammar[gi].table.h.push('Nueva col');l.grammar[gi].table.rows.forEach(r=>r.push(''));save();render();}}
+
+// CRUD — vocab
+function uV(lid,i,f,v){const l=lessons.find(x=>x.id===lid);if(l&&l.vocab[i])l.vocab[i][f]=v;save();}
+function dV(lid,i){if(!confirm('¿Eliminar?'))return;const l=lessons.find(x=>x.id===lid);if(l){l.vocab.splice(i,1);save();render();}}
+function aV(lid){
+  const e=document.getElementById('nwe').value.trim()||'📝';
+  const it=document.getElementById('nwit').value.trim();
+  const pron=document.getElementById('nwpron').value.trim();
+  const es=document.getElementById('nwes').value.trim();
+  if(!it||!es){alert('Completá italiano y español.');return;}
+  const l=lessons.find(x=>x.id===lid);if(l){l.vocab.push({e,it,pron,es});save();render();}
+}
+function openE(lid,vi){
+  emojiCB=(em)=>{const l=lessons.find(x=>x.id===lid);if(l&&l.vocab[vi]){l.vocab[vi].e=em;save();render();}};
+  document.getElementById('egr').innerHTML=EMOJIS.map(e=>`<span class="eo" onclick="pE('${e}')">${e}</span>`).join('');
+  document.getElementById('epick').classList.add('show');document.getElementById('eov').classList.add('show');
+}
+function pE(e){if(emojiCB)emojiCB(e);closeEmoji();}
+function closeEmoji(){document.getElementById('epick').classList.remove('show');document.getElementById('eov').classList.remove('show');emojiCB=null;}
+
+// CRUD — exercises
+let nET='multi';
+function sET(t,btn){nET=t;document.querySelectorAll('.ap .bs').forEach(b=>b.className='bs ba');btn.className='bs bsv';document.getElementById('neopw').style.display=t==='multi'?'block':'none';}
+function aOR(){const r=document.createElement('div');r.style='display:flex;gap:4px;margin-bottom:4px';r.innerHTML=`<input class="fe" style="margin:0;flex:1" placeholder="Opción"><button class="bs bd" onclick="this.parentNode.remove()">✕</button>`;document.getElementById('neop').appendChild(r);}
+function aEx(lid){
+  const q=document.getElementById('neq').value.trim();
+  const a=document.getElementById('nea').value.trim();
+  if(!q||!a){alert('Completá pregunta y respuesta.');return;}
+  let opts=[];
+  if(nET==='multi'){opts=Array.from(document.querySelectorAll('#neop input')).map(i=>i.value.trim()).filter(Boolean);if(opts.length<2){alert('Mínimo 2 opciones.');return;}}
+  const l=lessons.find(x=>x.id===lid);if(l){l.exercises.push({type:nET,q,opts,correct:a});save();render();}
+}
+function uEx(lid,i,f,v){const l=lessons.find(x=>x.id===lid);if(l&&l.exercises[i])l.exercises[i][f]=v;save();}
+function dEx(lid,i){if(!confirm('¿Eliminar?'))return;const l=lessons.find(x=>x.id===lid);if(l){l.exercises.splice(i,1);save();render();}}
+function uO(lid,ei,oi,v){const l=lessons.find(x=>x.id===lid);if(l&&l.exercises[ei])l.exercises[ei].opts[oi]=v;save();}
+function dO(lid,ei,oi){const l=lessons.find(x=>x.id===lid);if(l&&l.exercises[ei]){if(l.exercises[ei].opts.length<=2)return;l.exercises[ei].opts.splice(oi,1);save();render();}}
+function aO(lid,ei){const l=lessons.find(x=>x.id===lid);if(l&&l.exercises[ei]){l.exercises[ei].opts.push('Nueva opción');save();render();}}
+
+loadState();render();
+</script>
+</body>
+</html>
